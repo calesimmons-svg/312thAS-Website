@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DPW Hero V75</title>
+<title>DPW Hero V77</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1d3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -137,6 +137,19 @@ select{padding:7px;border-radius:6px;border:1px solid var(--line);background:var
 .rwybar .calc b{font-size:13px;color:var(--ink)}
 .rwybar{gap:6px 8px;padding:6px 8px}
 .rwybar>b{font-size:13px}
+
+.rwyodds{margin:4px 0 0;padding:6px 8px;border:1px solid color-mix(in srgb,var(--line) 35%,transparent);border-radius:8px;font-size:12px;line-height:1.35;background:var(--card,transparent)}
+.rwyodds summary{cursor:pointer;font-weight:700;font-size:13px}
+.rwyodds .split{font-size:15px;font-weight:700;margin:3px 0}
+.rwyodds .ln{margin:2px 0}.rwyodds .mut{color:var(--muted)}
+.rwyodds .bars{display:flex;flex-direction:column;gap:3px;margin:5px 0}
+.rwyodds .br{display:flex;align-items:center;gap:6px}.rwyodds .br b{width:38px;font-size:12px}
+.rwyodds .br i{display:block;height:11px;border-radius:3px;background:#2563eb;min-width:2px}
+.rwyodds .br span{font-size:11px;white-space:nowrap}
+.rwyodds .hrs{display:flex;align-items:flex-end;gap:1px;height:34px;margin:3px 0 0}
+.rwyodds .hrs i{flex:1;background:#16a34a;min-height:1px;border-radius:1px}
+.rwyodds .hl{display:flex;justify-content:space-between;font-size:9px;color:var(--muted)}
+.rwyodds button{font-size:11px;padding:2px 8px}
 .rwypick{display:flex;flex-direction:column;gap:2px;min-width:0}
 .rwypick b{font-size:11px;line-height:1.1}
 .sv{display:flex;align-items:center;gap:8px;border:1px solid color-mix(in srgb,var(--line) 35%,transparent);border-radius:8px;padding:6px 8px;margin:5px 0}
@@ -208,6 +221,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
       <span class="sub" id="rwyNote" style="margin:0" hidden></span><span class="sub" id="slopeNote" style="margin:0" hidden></span>
       <span class="rwyact"><button class="sec" id="loadBtn" hidden>Load saved DPW</button><button class="sec" id="clear">Clear DPW</button><button class="sec" id="shotBtn">Save / Send to FE's</button><button class="sec" id="syncBtn" title="Sync and check for updates">&#8635; Sync</button></span>
     </div>
+    <div class="rwyodds noprint" id="rwyOdds" hidden></div>
   </div>
 
   <div id="shot">
@@ -440,6 +454,62 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     $('#srcDatis').classList.toggle('dim',!!d&&d.state==='none');
   }
 
+
+  /* ---------- runway odds (dpw-runways Worker) ---------- */
+  var ODDS_URL='https://dpw-runways.cale-simmons.workers.dev/stats', oddsCache={}, oddsBig=false, oddsSeq=0;
+  function dn(r){ return String(r||'').replace(/^0/,''); }
+  function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function splitTxt(list,max){ var t=list.slice(0,max||4).map(function(x){return Math.round(x.pct)+'% RWY '+dn(x.rwy);}); var rest=list.slice(max||4).reduce(function(z,x){return z+x.pct;},0); if(rest>=1) t.push(Math.round(rest)+'% other'); return t.join(' / '); }
+  function oddsAgo(sec){ if(sec<90) return 'just now'; if(sec<5400) return Math.round(sec/60)+' min ago'; if(sec<172800) return Math.round(sec/3600)+' h ago'; return Math.round(sec/86400)+' days ago'; }
+  function fmtDay(ts){ return new Date(ts*1000).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}); }
+  function annotateOpts(d){
+    var s=$('#rwySel'); if(!s) return; var m={}; ((d&&d.rwys)||[]).forEach(function(x){ m[normRwy(x.rwy)]=x.pct; });
+    Array.prototype.forEach.call(s.options,function(o){ if(!o.value) return; o.textContent=o.textContent.replace(/\s+·\s+\d+% of departures$/,''); var v=m[normRwy(o.value)]; if(v!=null&&d.total>=10) o.textContent+='  ·  '+Math.round(v)+'% of departures'; });
+  }
+  function renderOdds(d){
+    var box=$('#rwyOdds'); if(!box) return;
+    if(!d||d.error){ box.hidden=true; return; }
+    var h='', total=d.total||0, since=d.since||d.first;
+    var open=box.querySelector('details')?box.querySelector('details').open:false;
+    h+='<details'+(open?' open':'')+'><summary>Departure runway odds · '+esc(d.icao)+' <span class="mut">('+(total?total+' departures logged':'collecting data')+')</span></summary>';
+    if(total){
+      h+='<div class="split">'+esc(splitTxt(d.rwys))+'</div>';
+      if(d.similar&&d.similar.total>=5) h+='<div class="ln">Winds near '+String(d.similar.wdir).padStart(3,'0')+'° (±30°, '+d.similar.total+' departures): <b>'+esc(splitTxt(d.similar.rwys))+'</b></div>';
+      else if(d.similar) h+='<div class="ln mut">Not enough departures yet in winds near '+String(d.similar.wdir).padStart(3,'0')+'° ('+d.similar.total+').</div>';
+      h+='<div class="bars">'+d.rwys.slice(0,6).map(function(x){ return '<div class="br"><b>'+esc(dn(x.rwy))+'</b><i style="width:'+Math.max(2,x.pct*1.6)+'px"></i><span>'+x.pct+'% · '+x.n+'</span></div>'; }).join('')+'</div>';
+      if(total<20) h+='<div class="ln mut">Early data. Only '+total+' departures so far, so treat the percentages as rough.</div>';
+    } else h+='<div class="ln mut">No departures logged for this airport yet. Percentages appear as the tracker collects data.</div>';
+    // tracking coverage
+    var t='';
+    if(since){ var dd=Math.max(1,Math.round((d.now-since)/86400*10)/10); t+='Tracking since '+fmtDay(since)+' ('+dd+' day'+(dd===1?'':'s')+')'; }
+    if(d.daysWithData!=null&&total) t+=' · departures seen on '+d.daysWithData+' day'+(d.daysWithData===1?'':'s');
+    if(d.last) t+=' · last '+oddsAgo(d.now-d.last);
+    if(t) h+='<div class="ln">'+esc(t)+'</div>';
+    if(d.hours&&d.hours.length){
+      var hh=new Array(24).fill(0); d.hours.forEach(function(x){hh[x.h]=x.n;}); var mx=Math.max.apply(null,hh)||1;
+      h+='<div class="ln mut" style="margin-top:4px">Departures by hour (Zulu)</div><div class="hrs">'+hh.map(function(n,i){return '<i title="'+String(i).padStart(2,'0')+'Z: '+n+'" style="height:'+Math.max(1,Math.round(n/mx*34))+'px"></i>';}).join('')+'</div><div class="hl"><span>00Z</span><span>06Z</span><span>12Z</span><span>18Z</span><span>23Z</span></div>';
+    }
+    if(d.weeks&&d.weeks.length){
+      var wk={}; d.weeks.forEach(function(x){ (wk[x.wk]=wk[x.wk]||[]).push(x); });
+      var keys=Object.keys(wk).sort().slice(-4);
+      h+='<div class="ln mut" style="margin-top:4px">By week</div>'+keys.map(function(k){ var arr=wk[k].sort(function(a,b){return b.n-a.n;}), tt=arr.reduce(function(z,x){return z+x.n;},0); return '<div class="ln">Week of '+esc(k.slice(5))+': '+esc(arr.slice(0,3).map(function(x){return Math.round(100*x.n/tt)+'% RWY '+dn(x.rwy);}).join(' / '))+' <span class="mut">('+tt+')</span></div>'; }).join('');
+    }
+    h+='<div class="ln" style="margin-top:5px"><button type="button" class="sec" id="oddsBig">'+(oddsBig?'Showing large aircraft only (tap for all)':'Show large aircraft only')+'</button></div>';
+    h+='<div class="ln mut" style="font-size:10px">Logged from public ADS-B. Military flights often do not show, so counts can run low at some bases.</div></details>';
+    box.innerHTML=h; box.hidden=false;
+    var bb=$('#oddsBig'); if(bb) bb.onclick=function(){ oddsBig=!oddsBig; loadOdds(true); };
+  }
+  function loadOdds(force){
+    var a=A[sel]; if(!a||!a.icao||!/^[A-Z0-9]{3,4}$/i.test(a.icao)){ var bx=$('#rwyOdds'); if(bx) bx.hidden=true; return; }
+    var w=parseInt(fields.wdir&&fields.wdir.value,10), icao=a.icao.toUpperCase();
+    var key=icao+'|'+(oddsBig?'big':'all')+'|'+(isNaN(w)?'':Math.round(w/10));
+    var c=oddsCache[key]; if(c&&!force&&Date.now()-c.t<600000){ annotateOpts(c.d); renderOdds(c.d); return; }
+    var seq=++oddsSeq;
+    var url=ODDS_URL+'?icao='+icao+'&days=90'+(oddsBig?'&cls=big':'')+(isNaN(w)?'':'&wdir='+Math.round(w/10)*10)+'&x='+Date.now();
+    fetch(url,{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){ if(seq!==oddsSeq) return; oddsCache[key]={t:Date.now(),d:d}; annotateOpts(d); renderOdds(d); try{localStorage.setItem('dpwOdds_'+key,JSON.stringify(d));}catch(e){} }).catch(function(){
+      if(seq!==oddsSeq) return; try{ var d=JSON.parse(localStorage.getItem('dpwOdds_'+key)||'null'); if(d){ annotateOpts(d); renderOdds(d); return; } }catch(e){} var bx=$('#rwyOdds'); if(bx) bx.hidden=true; });
+  }
+
   /* ---------- runway select ---------- */
   function rwyList(){
     var a=A[sel], list=a.rwys&&a.rwys.length?a.rwys:a.papersRwys.map(function(i){return {ident:normRwy(i),len:null,elev:null,width:null,surf:'',disp:0}});
@@ -456,6 +526,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     var want=A[sel].chosen||plan; if(want) s.value=want;
     $('#slopeNote').textContent=A[sel].slopeNote||''; $('#rcrWhy').textContent=A[sel].rcrWhy||'';
     $('#rwyNote').textContent=(A[sel].rwys&&A[sel].rwys.length)?'Runway data: OurAirports. Verify against FLIP/Jepp.':(list.length?'Runway names from papers. Lengths need runway data.':'');
+    try{ loadOdds(); }catch(e){}
   }
   function applyRunway(ident,r,quiet){
     ident=normRwy(ident); var m=ident.match(/^(\d{2})([LCR]?)$/); if(!m) return; A[sel].chosen=ident;
@@ -467,6 +538,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     var sl=null, ends=null, nn=notam[A[sel].icao]||{}, SLOPE_MIN=0.2;
     if(r&&r.len&&r.elev!=null&&r.opp!=null&&r.elev!==r.opp){ sl=(r.opp-r.elev)/r.len*100; ends=[r.elev,r.opp]; A[sel].slopeNote='Slope from runway-end elevations (OurAirports).'; }
     else if(r&&r.len&&nn[ident]&&nn[recip(ident)]&&!isNaN(nn[ident].der)&&!isNaN(nn[recip(ident)].der)){ sl=(nn[ident].der-nn[recip(ident)].der)/r.len*100; ends=[nn[ident].der,nn[recip(ident)].der]; A[sel].slopeNote='Slope from DER elevations in the departure NOTAMs.'; }
+    if(r&&r.slope!=null&&!isNaN(r.slope)){ sl=r.slope; A[sel].slopeNote='Slope from the DPW airfield database (Giant Report).'; }
     var sloped=(sl!==null&&Math.abs(sl)>=SLOPE_MIN);
     if(sl!==null){
       if(sloped){ setField('slope',Math.abs(sl).toFixed(2),'derived'); if(sl>0) fields.up.checked=true; else fields.dn.checked=true; }
@@ -645,12 +717,19 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
       else if(c==='"') q=true; else if(c===','){out.push(cur);cur='';} else cur+=c; }
     out.push(cur); return out;
   }
+  var FIELD_URL='https://dpw-runways.cale-simmons.workers.dev/field?icao=', dbCache={};
+  function dbField(ic){
+    if(dbCache[ic]) return Promise.resolve(dbCache[ic]);
+    return fetch(FIELD_URL+encodeURIComponent(ic),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){ dbCache[ic]=d; try{localStorage.setItem('dpwFld_'+ic,JSON.stringify(d));}catch(e){} return d; }).catch(function(){ try{ var d=JSON.parse(localStorage.getItem('dpwFld_'+ic)||'null'); if(d) dbCache[ic]=d; return d; }catch(e){ return null; } });
+  }
   async function loadRunways(){
     var need=ROLES.map(function(r){return A[r].icao}).filter(Boolean);
     if(!need.length){ status('Read crew papers or enter an ICAO first.',true); return; }
     status('Loading runway data for '+need.join(', ')+' …');
     try{
-      if(!csvText){ var r=await fetch(RWY_URL); if(!r.ok) throw new Error('HTTP '+r.status); csvText=await r.text(); }
+      var dbF={}, ourErr=null;
+      await Promise.all(need.map(function(ic){ return dbField(ic).then(function(d){ if(d&&d.rwys&&d.rwys.length) dbF[ic]=d; }); }));
+      if(!csvText){ try{ var r=await fetch(RWY_URL); if(!r.ok) throw new Error('HTTP '+r.status); csvText=await r.text(); }catch(e){ ourErr=e; csvText=''; } }
       var lines=csvText.split('\n'), head=csvLine(lines[0]).map(function(h){return h.trim()}), ix={};
       head.forEach(function(h,i){ix[h]=i;});
       var got={}, coords={}; need.forEach(function(k){got[k]=[];});
@@ -668,6 +747,23 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
           got[hit].push({ident:normRwy(id),len:len,width:w,surf:surf,elev:el===''||el===undefined?null:parseFloat(el),opp:oe===''||oe===undefined?null:parseFloat(oe),disp:parseInt(c[ix[p[0]+'_displaced_threshold_ft']],10)||0});
         });
       }
+      // overlay the DPW database (Giant Reports): lengths, widths, surface, slope, landing distance
+      need.forEach(function(ic){
+        var d=dbF[ic]; if(!d) return; var list=got[ic]||(got[ic]=[]);
+        d.rwys.forEach(function(rw){
+          var pr=String(rw.rwy).split('/'); if(pr.length<2) return;
+          [[pr[0],rw.slope1,rw.lda1_ft],[pr[1],rw.slope2,rw.lda2_ft]].forEach(function(e){
+            var id=normRwy(e[0]), o=list.filter(function(x){return x.ident===id;})[0];
+            if(!o){ o={ident:id,elev:null,opp:null}; list.push(o); }
+            o.len=rw.len_ft||o.len||null; o.width=rw.wid_ft||o.width||null; o.surf=rw.surf||o.surf||'';
+            o.disp=(rw.len_ft&&e[2]!=null&&e[2]<rw.len_ft)?(rw.len_ft-e[2]):(o.disp||0);
+            o.slope=(e[1]===null||e[1]===undefined)?null:Number(e[1]); o.db=true;
+            if(rw.tkof_mins) o.tkof=rw.tkof_mins; if(rw.c5_remark) o.c5=rw.c5_remark;
+          });
+        });
+        if(!coords[ic]&&d.field&&d.field.lat!=null) coords[ic]={lat:d.field.lat,lon:d.field.lon};
+      });
+      if(ourErr&&!Object.keys(dbF).length) throw ourErr;
       var summary=[];
       ROLES.forEach(function(r){
         var a=A[r]; a.rwys=(got[a.icao]||[]).sort(function(x,y){return x.ident<y.ident?-1:1;});
