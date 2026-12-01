@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DPW Hero V78</title>
+<title>DPW Hero V79</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1d3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -138,8 +138,8 @@ select{padding:7px;border-radius:6px;border:1px solid var(--line);background:var
 .rwybar{gap:6px 8px;padding:6px 8px}
 .rwybar>b{font-size:13px}
 
-.rwywind{margin:4px 0 0;padding:6px 8px;border:1px solid color-mix(in srgb,var(--line) 35%,transparent);border-radius:8px;font-size:12px;line-height:1.35;background:var(--card,transparent)}
-.rwywind summary{cursor:pointer;font-weight:700;font-size:13px}
+.rwywind{margin:6px 0 0;padding:6px 8px;border:1px solid color-mix(in srgb,var(--line) 35%,transparent);border-radius:8px;font-size:12px;line-height:1.35;background:var(--card,transparent)}
+.rwywind .wh{font-weight:700;font-size:13px}
 .rwywind .ln{margin:2px 0}.rwywind .mut{color:var(--muted)}
 .rwywind .wr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0}
 .rwywind .wr svg{flex:none}
@@ -212,6 +212,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     <div class="taf" id="tafline" style="display:none"></div>
     <div class="dat" id="datisline" style="display:none"></div>
     <div class="fc" id="fcbar" style="display:none"></div>
+    <div class="rwywind noprint" id="rwyWind" hidden></div>
     </div>
     <div class="rwybar">
       <div class="tabs" id="tabs"></div>
@@ -221,7 +222,6 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
       <span class="sub" id="rwyNote" style="margin:0" hidden></span><span class="sub" id="slopeNote" style="margin:0" hidden></span>
       <span class="rwyact"><button class="sec" id="loadBtn" hidden>Load saved DPW</button><button class="sec" id="clear">Clear DPW</button><button class="sec" id="shotBtn">Save / Send to FE's</button><button class="sec" id="syncBtn" title="Sync and check for updates">&#8635; Sync</button></span>
     </div>
-    <div class="rwywind noprint" id="rwyWind" hidden></div>
   </div>
 
   <div id="shot">
@@ -510,15 +510,15 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
   function renderWind(d,icao,stale){
     var box=$('#rwyWind'); if(!box) return;
     if(!d){ box.hidden=true; return; }
-    var open=box.querySelector('details')?box.querySelector('details').open:false, h='';
+    var h='';
     var mean=(d.mean.from!=null&&d.mean.steady>=0.1)?'avg wind from '+hh3(Math.round(d.mean.from)||360)+' at '+d.mean.spd.toFixed(1)+' mph':'winds variable';
-    h+='<details'+(open?' open':'')+'><summary>Wind rose · '+esc(icao)+' · last '+WIND_DAYS+' days <span class="mut">('+esc(mean)+')</span></summary>';
+    h+='<div class="wh">Wind rose · '+esc(icao)+' · last '+WIND_DAYS+' days <span class="mut">('+esc(mean)+')</span></div>';
     h+='<div class="wr">'+roseSvg(d)+'<div style="text-align:center">'+arrowSvg(d.mean)+'<div class="mut" style="font-size:10px">average wind</div></div>';
     h+='<div class="sm"><div><b>Average speed:</b> '+d.avgSp.toFixed(1)+' mph</div><div><b>Prevailing from:</b> '+hh3(d.prev.hdg)+' ('+d.prev.pct.toFixed(1)+'%)</div><div><b>Calm (under 1 mph):</b> '+d.calm.toFixed(1)+'%</div>'+(d.vrb>=0.5?'<div><b>Variable direction:</b> '+d.vrb.toFixed(1)+'%</div>':'')+'<div><b>Average wind:</b> '+(d.mean.from!=null&&d.mean.steady>=0.1?'from '+hh3(Math.round(d.mean.from)||360)+', '+d.mean.spd.toFixed(1)+' mph (steadiness '+Math.round(d.mean.steady*100)+'%)':'no steady direction')+'</div></div></div>';
     h+='<div class="lg">'+WLAB.map(function(l,i){return '<span><i style="background:'+WCOL[i]+'"></i>'+l+' mph</span>';}).join('')+'<span style="color:#f59e0b">&#9632; prevailing</span></div>';
     var idx=d.tot.map(function(v,i){return i;}).sort(function(a,b){return d.tot[b]-d.tot[a];}).slice(0,6), mx=d.tot[idx[0]]||1;
     h+='<div class="ln mut" style="margin-top:4px">Where the wind comes from most often</div><div class="bars">'+idx.map(function(i){ return '<div class="br"><b>'+hh3(i*15||360)+'</b><i style="width:'+Math.max(2,d.tot[i]/mx*150)+'px"></i><span>'+d.tot[i].toFixed(1)+'%</span></div>'; }).join('')+'</div>';
-    h+='<div class="ln mut" style="font-size:10px">'+d.n+' METARs, '+windDay(d.from)+' to '+windDay(d.to)+' (UTC)'+(stale?' · saved copy, could not refresh':'')+'. Direction is where the wind blows from; the arrow points the way it blows. Source: Iowa Environmental Mesonet.</div></details>';
+    h+='<div class="ln mut" style="font-size:10px">'+d.n+' METARs, '+windDay(d.from)+' to '+windDay(d.to)+' (UTC)'+(stale?' · saved copy, could not refresh':'')+'. Direction is where the wind blows from; the arrow points the way it blows. Source: Iowa Environmental Mesonet.</div>';
     box.innerHTML=h; box.hidden=false;
   }
   function loadWind(force){
