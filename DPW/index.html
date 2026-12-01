@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DPW Hero V79</title>
+<title>DPW Hero V81</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1d3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -323,12 +323,17 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     <div class="syr"><b>App version</b><span id="syVer"></span></div>
     <div class="syr"><b>Updates</b><span id="syUpd">not checked</span></div>
     <div class="syr"><b>Database</b><span id="syDb">not checked</span></div>
+    <div class="syr"><b>Active sheet</b><span id="wsState">not checked</span></div>
+    <div class="syr"><b>Sheet sent</b><span id="wsSent">never</span></div>
+    <div class="syr"><b>Sheet loaded</b><span id="wsRecv">never</span></div>
     <div class="syr"><b>Offline use</b><span id="syOff"></span></div>
     <div class="mact">
       <button type="button" id="syNow">Sync now</button>
+      <button type="button" id="wsSend">Send this sheet</button>
+      <button type="button" id="wsLoad">Load latest sheet</button>
       <button type="button" id="syReload" hidden>Update now</button>
     </div>
-    <p style="font-size:12px;color:var(--muted)">DPW Hero checks for a new version every time it opens, when it comes back online, and every 15 minutes while open. Saved DPWs are copied to this device so Load saved DPW works without a connection.</p>
+    <p style="font-size:12px;color:var(--muted)">The active sheet (all three tabs, crew-paper data, notes) is sent to the database a few seconds after you change it, and the latest one is loaded when you open the app on another device. The original PDF is not stored, only what was read from it. DPW Hero checks for a new version every time it opens, when it comes back online, and every 15 minutes while open. Saved DPWs are copied to this device so Load saved DPW works without a connection.</p>
   </div>
 </div>
 <div class="modal noprint" id="loadModal" hidden>
@@ -492,11 +497,14 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     return 'M'+P(r0,a0)+' L'+P(r1,a0)+' A'+r1+' '+r1+' 0 0 1 '+P(r1,a1)+' L'+P(r0,a1)+(r0>0?' A'+r0+' '+r0+' 0 0 0 '+P(r0,a0):'')+'Z';
   }
   function roseSvg(d){
-    var S=200,c=S/2,R=74,mx=Math.max.apply(null,d.tot)||1,h='<svg width="'+S+'" height="'+S+'" viewBox="0 0 '+S+' '+S+'" role="img" aria-label="Wind rose">';
+    var S=240,c=S/2,R=80,mx=Math.max.apply(null,d.tot)||1,h='<svg width="'+S+'" height="'+S+'" viewBox="0 0 '+S+' '+S+'" role="img" aria-label="Wind rose">';
     [0.5,1].forEach(function(k){ h+='<circle cx="'+c+'" cy="'+c+'" r="'+(R*k)+'" fill="none" stroke="currentColor" stroke-opacity=".18"/>'; });
     h+='<line x1="'+c+'" y1="'+(c-R)+'" x2="'+c+'" y2="'+(c+R)+'" stroke="currentColor" stroke-opacity=".15"/><line x1="'+(c-R)+'" y1="'+c+'" x2="'+(c+R)+'" y2="'+c+'" stroke="currentColor" stroke-opacity=".15"/>';
     for(var s=0;s<24;s++){ var acc=0; for(var b=0;b<5;b++){ var v=d.sec[s][b]; if(v<=0) continue; var r0=R*acc/mx, r1=R*(acc+v)/mx; acc+=v; h+='<path d="'+wedge(c,c,r0,r1,s*15-6.5,s*15+6.5)+'" fill="'+WCOL[b]+'" stroke="'+(s*15===(d.prev.hdg%360)?'#f59e0b':'none')+'" stroke-width="1.2"/>'; } }
-    h+='<text x="'+c+'" y="11" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">N</text><text x="'+(S-6)+'" y="'+(c+4)+'" text-anchor="end" font-size="11" fill="currentColor">E</text><text x="'+c+'" y="'+(S-3)+'" text-anchor="middle" font-size="11" fill="currentColor">S</text><text x="6" y="'+(c+4)+'" font-size="11" fill="currentColor">W</text>';
+    for(var k=0;k<24;k++){ var ang=k*15, t=ang*Math.PI/180, card=(ang%90===0), lr=R+16;
+      h+='<line x1="'+(c+R*Math.sin(t)).toFixed(1)+'" y1="'+(c-R*Math.cos(t)).toFixed(1)+'" x2="'+(c+(R+4)*Math.sin(t)).toFixed(1)+'" y2="'+(c-(R+4)*Math.cos(t)).toFixed(1)+'" stroke="currentColor" stroke-opacity=".5"/>';
+      h+='<text x="'+(c+lr*Math.sin(t)).toFixed(1)+'" y="'+(c-lr*Math.cos(t)+3).toFixed(1)+'" text-anchor="middle" font-size="'+(card?10:9)+'" font-weight="'+(card?700:400)+'" fill="currentColor"'+(card?'':' fill-opacity=".8"')+'>'+String(ang||360).padStart(3,'0')+'</text>'; }
+    h+='<text x="'+c+'" y="'+(c-R-28)+'" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity=".6">N</text>';
     return h+'</svg>';
   }
   function arrowSvg(m){
@@ -1584,6 +1592,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
   renderTabs(); renderRwySel(); calc();
   /* ---------- sync + app install (PWA) ---------- */
   var SYNC_KEY='dpwSyncAt', syncBusy=false, syncTry=0, updVer='', swReady=false;
+  var WS_ICAO='ZZZZ';
   function verNum(t){ var m=/DPW Hero V(\d+)/.exec(t||''); return m?+m[1]:0; }
   function curVer(){ return verNum(document.title); }
   function ago(ts){ var m=Math.round((Date.now()-ts)/60000); return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'; }
@@ -1596,7 +1605,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     if(extra.db){ var d=$('#syDb'); d.textContent=extra.db.msg; d.className=extra.db.ok?'ok':'bad'; }
     $('#syOff').textContent=(swReady?'ready (app saved on this device)':'saving … open once with a connection'); $('#syOff').className=swReady?'ok':'';
     $('#syReload').hidden=!updVer;
-    var b=$('#syncBtn'); b.innerHTML=updVer?'&#8635; Update ready':'&#8635; Sync'; b.classList.toggle('upd',!!updVer);
+    var b=$('#syncBtn'); b.innerHTML=updVer?'&#8635; Update ready':wsLabel(); b.classList.toggle('upd',!!updVer||!!wsPending); try{ wsPaintRows(); }catch(e){}
   }
   async function checkUpdate(){
     try{
@@ -1616,6 +1625,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
         try{ var pj=await dbCall(DB_URL,{method:'POST',headers:dbHdr(true),body:JSON.stringify(e)}); if(pj.id) e.id=pj.id; delete e.pend; delete e.mode; pushed++; }catch(err){ if(err instanceof TypeError) throw err; delete e.pend; delete e.mode; }
       }
       var items=await dbList(''), m={}, dk={};
+      items=items.filter(function(it){ return it.icao!==WS_ICAO; });
       items.forEach(function(it){ dk[it.icao+'|'+(it.rwy||'')+'|'+it.role]=1; m['i'+it.id]={id:it.id,icao:it.icao,rwy:it.rwy||'',role:it.role,ts:it.ts,form:it.form,custom:it.custom||''}; });
       local.forEach(function(e){ if(!e.id&&!dk[e.icao+'|'+e.rwy+'|'+e.role]) m['n'+e.icao+'|'+e.rwy+'|'+e.role]=e; });
       var all=Object.keys(m).map(function(k){ return m[k]; }).sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
@@ -1627,7 +1637,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     if(syncBusy) return; syncBusy=true; syncTry=Date.now();
     var b=$('#syncBtn'), nb=$('#syNow'); b.disabled=nb.disabled=true; nb.textContent='Syncing …';
     try{
-      var up=await checkUpdate(), db=await syncDb();
+      var up=await checkUpdate(), db=await syncDb(); await wsSync(manual===true);
       if(up==='ok'||db.ok) localStorage.setItem(SYNC_KEY,String(Date.now()));
       syncPaint({upd:up,db:db});
     }finally{ syncBusy=false; b.disabled=nb.disabled=false; nb.textContent='Sync now'; }
@@ -1644,6 +1654,100 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     navigator.serviceWorker.register('sw.js').catch(function(){});
     navigator.serviceWorker.ready.then(function(){ swReady=true; syncPaint(); });
   }
+
+  /* ---------- active sheet sync (phone <-> iPad) ---------- */
+  var WS_DROP=['fc','fcAt','fcErr','fcBusy','taf','tafBusy','datis','datisBusy','metar','metarAt','metarErr'];
+  var WS_BASE='dpwWsBase', WS_SEEN='dpwWsSeen', WS_SENT='dpwWsSent', WS_RECV='dpwWsRecv', WS_ID='dpwWsId', WS_LASTOK='dpwWsOk', WS_MAX=20000;
+  var wsBusy=false, wsPending=null, wsErr='', wsForce=false, wsPrevH='', wsStableAt=0, wsInputAt=0, wsDirty=false;
+  function wsDev(){ var u=navigator.userAgent||''; if(/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)) return 'iPad'; if(/iPhone/.test(u)) return 'iPhone'; if(/Android/.test(u)) return 'Android'; if(/Macintosh/.test(u)) return 'Mac'; if(/Windows/.test(u)) return 'Windows'; return 'device'; }
+  function wsSnap(){
+    try{ saveForm(); }catch(e){}
+    var Ao={}; ROLES.forEach(function(r){ var a=A[r], o={}; Object.keys(a).forEach(function(k){ if(WS_DROP.indexOf(k)<0) o[k]=a[k]; }); Ao[r]=o; });
+    return {v:1,A:Ao,notam:notam,sel:sel,cn:($('#custNotes')||{}).value||'',loaded:loaded};
+  }
+  function wsHashStr(t){ var h=5381,i; for(i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0; return String(h)+':'+t.length; }
+  function wsBlank(){ return !A.DEP.icao&&!A.ARR.icao&&!A.ALT.icao&&!A.DEP.cfp&&!A.ARR.cfp; }
+  function wsCur(){ return wsHashStr(JSON.stringify(wsSnap())); }
+  function b64e(u8){ var s='',i; for(i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s); }
+  async function gz(str){ var cs=new CompressionStream('gzip'), w=cs.writable.getWriter(); w.write(new TextEncoder().encode(str)); w.close(); return b64e(new Uint8Array(await new Response(cs.readable).arrayBuffer())); }
+  async function ungz(b){ var bin=atob(b), u=new Uint8Array(bin.length),i; for(i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); var ds=new DecompressionStream('gzip'), w=ds.writable.getWriter(); w.write(u); w.close(); return await new Response(ds.readable).text(); }
+  async function wsFetchRemote(){
+    var items=await dbList(WS_ICAO), it=null;
+    items.forEach(function(x){ if(x.icao===WS_ICAO&&x.form&&x.form.ws&&(!it||(x.form.ts||0)>(it.form.ts||0))) it=x; });
+    if(!it) return null;
+    try{ localStorage.setItem(WS_ID,String(it.id)); }catch(e){}
+    var snap=JSON.parse(it.form.z?await ungz(it.form.z):it.form.j);
+    return {ts:it.form.ts||0,dev:it.form.dev||'another device',snap:snap};
+  }
+  async function wsPush(){
+    var snap=wsSnap(), txt=JSON.stringify(snap), ts=Date.now(), form={ws:1,dev:wsDev(),ts:ts};
+    if(typeof CompressionStream==='function') form.z=await gz(txt); else form.j=txt;
+    if(JSON.stringify(form).length>WS_MAX) throw new Error('sheet too large to sync');
+    var body={icao:WS_ICAO,rwy:'',role:'DEP',form:form,custom:'',ts:ts}, id=+(localStorage.getItem(WS_ID)||0); if(id) body.id=id;
+    var j=await dbCall(DB_URL,{method:'POST',headers:dbHdr(true),body:JSON.stringify(body)});
+    if(j.id) try{ localStorage.setItem(WS_ID,String(j.id)); }catch(e){}
+    try{ localStorage.setItem(WS_BASE,wsHashStr(txt)); localStorage.setItem(WS_SEEN,String(ts)); localStorage.setItem(WS_SENT,String(ts)); localStorage.setItem(WS_LASTOK,String(Date.now())); }catch(e){}
+    wsForce=false; wsPending=null;
+  }
+  function wsApply(rem){
+    var s=rem.snap; try{ saveForm(); }catch(e){}
+    var na={}; ROLES.forEach(function(r){ var b=blank(), o=(s.A&&s.A[r])||{}; Object.keys(o).forEach(function(k){ b[k]=o[k]; }); b.loadedIcao=b.icao||''; na[r]=b; });
+    A=na; notam=s.notam||{}; sel=s.sel||'DEP'; loaded=s.loaded||null;
+    clearForm(); loadForm(); $('#custNotes').value=s.cn||'';
+    renderTabs(); renderRwySel(); renderWx(); calc(); try{ renderTkoff(); }catch(e){}
+    $('#drop').classList.toggle('attn',!(A.DEP.icao||A.ARR.icao));
+    var h=wsCur(), t0=Date.now();
+    try{ localStorage.setItem(WS_BASE,h); localStorage.setItem(WS_SEEN,String(rem.ts)); localStorage.setItem(WS_RECV,JSON.stringify({at:Date.now(),dev:rem.dev,ts:rem.ts})); localStorage.setItem(WS_LASTOK,String(Date.now())); }catch(e){}
+    wsPending=null; status('Loaded the latest sheet from '+rem.dev+'.');
+    try{ autoRefresh().then(function(){ if(wsInputAt<t0){ try{ localStorage.setItem(WS_BASE,wsCur()); }catch(e){} } }); }catch(e){}
+  }
+  function wsWhen(ts){ var d=new Date(ts); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+  async function wsSync(manual,mode){
+    if(!DB_URL||wsBusy) return; wsBusy=true; wsErr='';
+    try{
+      var rem=await wsFetchRemote(), seen=+(localStorage.getItem(WS_SEEN)||0), base=localStorage.getItem(WS_BASE)||'', cur=wsCur();
+      var dirty=(cur!==base), newer=!!(rem&&rem.ts>seen);
+      if(mode==='load'){ if(!rem){ status('No saved sheet in the database yet.',true); }
+        else if(!dirty||confirm('Load the sheet saved from '+rem.dev+' at '+wsWhen(rem.ts)+'? This replaces the sheet on this device.')) wsApply(rem); }
+      else if(mode==='send'){ await wsPush(); status('Sheet sent to the database.'); }
+      else if(newer){
+        if(!dirty||wsBlank()||(rem.dev===wsDev()&&false)) wsApply(rem);
+        else if(manual){
+          if(confirm('A newer sheet was saved from '+rem.dev+' at '+wsWhen(rem.ts)+'.\n\nOK = load it here (replaces this sheet)\nCancel = keep this sheet and send it to the database')) wsApply(rem); else await wsPush();
+        } else wsPending=rem;
+      } else if(dirty&&(!wsBlank()||wsForce)){ await wsPush(); }
+      else { try{ localStorage.setItem(WS_LASTOK,String(Date.now())); localStorage.setItem(WS_BASE,cur); }catch(e){} }
+    }catch(e){ wsErr=(e&&e.message)||'offline'; }
+    finally{ wsBusy=false; wsDirty=(wsCur()!==(localStorage.getItem(WS_BASE)||'')); syncPaint(); }
+  }
+  function wsLabel(){
+    var ok=+(localStorage.getItem(WS_LASTOK)||0);
+    if(wsPending) return '&#9888; Newer sheet from '+esc(wsPending.dev);
+    if(wsErr) return '&#8635; Not synced'+(ok?' · '+ago(ok):'');
+    if(wsDirty) return '&#8635; Saving …';
+    return ok?'&#8635; Synced '+ago(ok):'&#8635; Sync';
+  }
+  function wsPaintRows(){
+    var st=$('#wsState'); if(!st) return;
+    st.textContent=wsPending?('newer sheet from '+wsPending.dev+' (tap Load latest sheet)'):wsErr?('could not sync: '+wsErr):wsDirty?'changes not sent yet':'in sync'; st.className=wsPending||wsErr?'bad':(wsDirty?'':'ok');
+    var se=+(localStorage.getItem(WS_SENT)||0); $('#wsSent').textContent=se?wsWhen(se)+' ('+ago(se)+') from this device':'never';
+    var rc=null; try{ rc=JSON.parse(localStorage.getItem(WS_RECV)||'null'); }catch(e){} $('#wsRecv').textContent=rc?wsWhen(rc.at)+' ('+ago(rc.at)+') from '+rc.dev:'never';
+  }
+  document.addEventListener('input',function(){ wsInputAt=Date.now(); },true);
+  $('#clear').addEventListener('click',function(){ wsForce=true; });
+  $('#wsSend').addEventListener('click',function(){ wsSync(true,'send'); });
+  $('#wsLoad').addEventListener('click',function(){ wsSync(true,'load'); });
+  // auto-send a few seconds after changes stop
+  setInterval(function(){
+    if(document.hidden||wsBusy||!DB_URL) return;
+    var cur=wsCur(), base=localStorage.getItem(WS_BASE)||'';
+    var d=(cur!==base); if(d!==wsDirty){ wsDirty=d; syncPaint(); }
+    if(cur!==wsPrevH){ wsPrevH=cur; wsStableAt=Date.now(); return; }
+    if(d&&Date.now()-wsStableAt>=3000&&(!wsBlank()||wsForce)&&Date.now()-(wsInputAt||0)>=2500){ wsSync(false); }
+  },4000);
+  // pick up a sheet sent from another device every 3 minutes while open
+  setInterval(function(){ if(!document.hidden&&!wsBusy) wsSync(false); },180000);
+  setInterval(function(){ syncPaint(); },30000);
   syncPaint(); setTimeout(function(){ syncNow(false); },1500);
 })();
 </script>
