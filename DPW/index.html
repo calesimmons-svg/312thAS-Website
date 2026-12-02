@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DPW Hero V81</title>
+<title>DPW Hero V82</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1d3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -195,7 +195,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     <div class="drop attn" id="drop">
       <div class="fingers" id="fingers" aria-hidden="true"></div>
       <span class="dropicon" aria-hidden="true">&#x2B06;&#xFE0E;</span>
-      <b id="dropText">Tap or drop crew papers here</b><br><span class="sub">PDF or TXT</span>
+      <b id="dropText">Tap or drop crew papers here</b><br><span class="sub" id="dropSub">PDF or TXT</span>
       <input type="file" id="file" accept=".pdf,.txt,.csv,.json,.md,.log,text/*,application/pdf,application/json" hidden>
     </div>
     </div>
@@ -379,7 +379,15 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
   var ROLENAME={DEP:'Takeoff',ARR:'Dest'};
   function blank(){return {sid:'',star:'',icao:'',taf:null,tafPapers:'',tafBusy:false,refTime:null,refLabel:'',datis:null,datisBusy:false,fc:null,fcAt:null,fcErr:'',lat:null,lon:null,wx:null,metar:null,metarAt:null,metarErr:'',cfp:null,src:'cfp',star:'',chosen:'',plan:'',papersRwys:[],rwys:[],form:null}}
   var A={DEP:blank(),ARR:blank(),ALT:blank()};
-  var sel='DEP', notam={}, csvText=null;
+  var sel='DEP', notam={}, csvText=null, papersInfo=null;
+  function paintPapers(){
+    var d=$('#drop'), t=$('#dropText'), u=$('#dropSub'); if(!d||!t) return;
+    if(papersInfo&&papersInfo.name){
+      var x=new Date(papersInfo.ts), M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'], p=function(n){return ('0'+n).slice(-2);};
+      var z=p(x.getUTCDate())+' '+M[x.getUTCMonth()]+' '+x.getUTCFullYear()+' '+p(x.getUTCHours())+p(x.getUTCMinutes())+'Z', l=p(x.getHours())+':'+p(x.getMinutes())+' local';
+      d.classList.remove('attn'); t.textContent='Crew papers: '+papersInfo.name; u.textContent='Uploaded '+z+' ('+l+') · tap to upload new papers';
+    } else { d.classList.add('attn'); t.textContent='Tap or drop crew papers here'; u.textContent='PDF or TXT'; }
+  }
   // aviationweather.gov blocks direct browser requests (no CORS header). Paste your Cloudflare Worker URL here,
   // e.g. 'https://metar-proxy.YOURNAME.workers.dev'. Leave empty to try the direct URL.
   var METAR_PROXY='https://dpw.cale-simmons.workers.dev/';
@@ -649,7 +657,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     return ('0'+n).slice(-2)+({L:'R',R:'L',C:'C'}[m[2]]||'');
   }
   function parsePapers(raw,name){
-    $('#drop').classList.remove('attn'); $('#dropText').textContent='Upload new crew papers here…';
+    papersInfo={name:name||'crew papers',ts:Date.now()}; paintPapers();
     var t=raw.replace(/\r/g,'').replace(/[ \t]+/g,' '), found=[], m;
     A={DEP:blank(),ARR:blank(),ALT:blank()}; notam={};
 
@@ -1472,7 +1480,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     loadForm(); renderTabs(); renderRwySel(); renderWx();
   }
   $('#clear').onclick=function(){
-    $('#drop').classList.add('attn'); $('#dropText').textContent='Tap or drop crew papers here';
+    papersInfo=null; paintPapers();
     A={DEP:blank(),ARR:blank(),ALT:blank()}; notam={}; sel='DEP'; clearForm(); $('#custNotes').value=''; loaded=null;
     status('');
     renderTabs(); renderRwySel(); renderWx(); calc(); renderTkoff();
@@ -1663,7 +1671,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
   function wsSnap(){
     try{ saveForm(); }catch(e){}
     var Ao={}; ROLES.forEach(function(r){ var a=A[r], o={}; Object.keys(a).forEach(function(k){ if(WS_DROP.indexOf(k)<0) o[k]=a[k]; }); Ao[r]=o; });
-    return {v:1,A:Ao,notam:notam,sel:sel,cn:($('#custNotes')||{}).value||'',loaded:loaded};
+    return {v:1,A:Ao,notam:notam,sel:sel,cn:($('#custNotes')||{}).value||'',loaded:loaded,pp:papersInfo};
   }
   function wsHashStr(t){ var h=5381,i; for(i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0; return String(h)+':'+t.length; }
   function wsBlank(){ return !A.DEP.icao&&!A.ARR.icao&&!A.ALT.icao&&!A.DEP.cfp&&!A.ARR.cfp; }
@@ -1695,7 +1703,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     A=na; notam=s.notam||{}; sel=s.sel||'DEP'; loaded=s.loaded||null;
     clearForm(); loadForm(); $('#custNotes').value=s.cn||'';
     renderTabs(); renderRwySel(); renderWx(); calc(); try{ renderTkoff(); }catch(e){}
-    $('#drop').classList.toggle('attn',!(A.DEP.icao||A.ARR.icao));
+    papersInfo=s.pp||null; paintPapers(); if(!papersInfo) $('#drop').classList.toggle('attn',!(A.DEP.icao||A.ARR.icao));
     var h=wsCur(), t0=Date.now();
     try{ localStorage.setItem(WS_BASE,h); localStorage.setItem(WS_SEEN,String(rem.ts)); localStorage.setItem(WS_RECV,JSON.stringify({at:Date.now(),dev:rem.dev,ts:rem.ts})); localStorage.setItem(WS_LASTOK,String(Date.now())); }catch(e){}
     wsPending=null; status('Loaded the latest sheet from '+rem.dev+'.');
