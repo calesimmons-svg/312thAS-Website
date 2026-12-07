@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DPW Hero V84</title>
+<title>DPW Hero V85</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1d3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -67,6 +67,8 @@ h1{margin:0 0 4px;font-size:22px}
 .phone:not(.full) .drop br{display:none}
 .phone:not(.full) .fingers{display:none}
 .phinfo{display:none}
+.phred{color:#ef4444;font-weight:800;font-size:20px;margin-top:8px}
+.phagoT{font-size:26px}
 .phone:not(.full) .phinfo{display:block;text-align:center;margin-top:12px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
 .phr{font-size:34px;font-weight:800;letter-spacing:1px;color:var(--ink)}
 .pht{font-size:19px;margin-top:4px;color:var(--ink)}
@@ -409,12 +411,15 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
       var z=p(x.getUTCDate())+' '+M[x.getUTCMonth()]+' '+x.getUTCFullYear()+' '+p(x.getUTCHours())+p(x.getUTCMinutes())+'Z', l=p(x.getHours())+':'+p(x.getMinutes())+' local';
       var ph=document.documentElement.classList.contains('phone');
       d.classList.remove('attn'); t.textContent=ph?'UPLOAD CREW PAPERS':'Crew papers: '+papersInfo.name;
-      u.textContent=ph?'Last uploaded: '+papersInfo.name+' \u00b7 '+z+' ('+l+')':'Uploaded '+z+' ('+l+') \u00b7 tap to upload new papers';
+      if(ph){
+        var mins=Math.max(0,Math.floor((Date.now()-papersInfo.ts)/60000)), ag=mins<1?'just now':mins<60?mins+' min ago':mins<1440?Math.floor(mins/60)+'h '+('0'+(mins%60)).slice(-2)+'m ago':Math.floor(mins/1440)+'d '+Math.floor((mins%1440)/60)+'h ago';
+        u.innerHTML=''; var n1=document.createElement('div'); n1.textContent='Last uploaded: '+papersInfo.name; var n2=document.createElement('div'); n2.className='phred'; n2.textContent=z+' ('+l+')'; var n3=document.createElement('div'); n3.className='phred phagoT'; n3.textContent=ag; u.appendChild(n1); u.appendChild(n2); u.appendChild(n3);
+      } else u.textContent='Uploaded '+z+' ('+l+') \u00b7 tap to upload new papers';
     } else { var ph2=document.documentElement.classList.contains('phone'); d.classList.add('attn'); t.textContent=ph2?'UPLOAD CREW PAPERS':'Tap or drop crew papers here'; u.textContent=ph2?'Nothing uploaded yet':'PDF or TXT'; }
   }
   (function(){ var l=document.getElementById('fullLink'); function lab(){ if(l) l.textContent=document.documentElement.classList.contains('full')?'Back to upload screen':'Show full worksheet'; }
     lab(); if(l) l.onclick=function(){ var f=document.documentElement.classList.toggle('full'); try{ localStorage.setItem('dpwFull',f?'1':'0'); }catch(e){} lab(); try{ window.dispatchEvent(new Event('resize')); }catch(e){} };
-    paintPapers(); })();
+    paintPapers(); setInterval(paintPapers,30000); })();
   // aviationweather.gov blocks direct browser requests (no CORS header). Paste your Cloudflare Worker URL here,
   // e.g. 'https://metar-proxy.YOURNAME.workers.dev'. Leave empty to try the direct URL.
   var METAR_PROXY='https://dpw.cale-simmons.workers.dev/';
@@ -1000,6 +1005,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     var r=$('#phRoute'), tk=$('#phTko'), nw=$('#phIn'); if(!r) return;
     var dep=A.DEP&&A.DEP.icao||'', arr=A.ARR&&A.ARR.icao||'', t=A.DEP&&A.DEP.refTime;
     r.textContent=dep||arr?(dep||'----')+' \u2192 '+(arr||'----'):'';
+    var pi=document.getElementById('phInfo'); if(pi) pi.style.display=(dep||arr||t)?'':'none';
     if(!t){ tk.textContent=''; nw.textContent=''; return; }
     var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'], dd=new Date(t);
     tk.textContent='Takeoff '+zt(dd)+' \u00b7 '+('0'+dd.getUTCDate()).slice(-2)+' '+MON[dd.getUTCMonth()]+' '+dd.getUTCFullYear();
