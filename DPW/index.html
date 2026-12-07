@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DPW Hero V82</title>
+<title>DPW Hero V84</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1d3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -57,6 +57,25 @@ h1{margin:0 0 4px;font-size:22px}
 @keyframes dpwRing{0%{transform:scale(1);opacity:.85}100%{transform:scale(1.045,1.18);opacity:0}}
 @media (prefers-reduced-motion: reduce){.drop.attn::after,.drop.attn .dropicon{animation:none}.fingers{display:none!important}}
 .drop b{color:var(--accent)}
+.phone:not(.full) .btns,.phone:not(.full) #wxwrap,.phone:not(.full) .rwybar,.phone:not(.full) .tko,.phone:not(.full) #shot{display:none!important}
+.phone:not(.full) .wrap{padding:10px;max-width:none}
+.phone:not(.full) .toprow{display:block}
+.phone:not(.full) .drop,.phone:not(.full) .drop.attn{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 290px);min-height:calc(100dvh - 290px);border-radius:24px;padding:24px 16px}
+.phone:not(.full) .dropicon{font-size:84px;line-height:1}
+.phone:not(.full) .drop b{font-size:34px;line-height:1.15;letter-spacing:.5px}
+.phone:not(.full) .drop .sub{font-size:17px;line-height:1.4;margin-top:14px;display:block;color:var(--ink)}
+.phone:not(.full) .drop br{display:none}
+.phone:not(.full) .fingers{display:none}
+.phinfo{display:none}
+.phone:not(.full) .phinfo{display:block;text-align:center;margin-top:12px;padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.phr{font-size:34px;font-weight:800;letter-spacing:1px;color:var(--ink)}
+.pht{font-size:19px;margin-top:4px;color:var(--ink)}
+.phn{font-size:26px;font-weight:800;margin-top:4px;color:var(--accent)}
+.phinfo:empty{display:none}
+.phone:not(.full) .drop::after{display:none!important}
+.phone:not(.full) .drop:not(.attn) .dropicon{display:block}
+#fullLink{display:none;text-align:center;font-size:12px;color:var(--muted);padding:10px;cursor:pointer;text-decoration:underline}
+.phone #fullLink{display:block}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
 button{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:14px;cursor:pointer}
 button.sec{background:transparent;color:var(--accent);border:1px solid var(--accent)}
@@ -183,6 +202,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
   .cell input.auto,.cell input.derived,.title input.auto{background:transparent;color:#000}
 }
 </style>
+<script>try{ if(/iPhone|iPod/.test(navigator.userAgent)){ document.documentElement.classList.add("phone"); if(localStorage.getItem("dpwFull")==="1") document.documentElement.classList.add("full"); } }catch(e){}</script>
 </head>
 <body>
 <div class="wrap">
@@ -198,6 +218,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
       <b id="dropText">Tap or drop crew papers here</b><br><span class="sub" id="dropSub">PDF or TXT</span>
       <input type="file" id="file" accept=".pdf,.txt,.csv,.json,.md,.log,text/*,application/pdf,application/json" hidden>
     </div>
+    <div class="phinfo" id="phInfo"><div class="phr" id="phRoute"></div><div class="pht" id="phTko"></div><div class="phn" id="phIn"></div></div>
     </div>
     <div class="status" id="status"></div>
     <div class="btns">
@@ -299,6 +320,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
 
 </div>
 
+<div id="fullLink">Show full worksheet</div>
 <div class="modal noprint" id="shotModal" hidden>
   <div class="mbox wide" role="dialog" aria-modal="true" aria-labelledby="shotTitle">
     <button type="button" class="mclose" id="shotClose" aria-label="Close">&times;</button>
@@ -385,9 +407,14 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     if(papersInfo&&papersInfo.name){
       var x=new Date(papersInfo.ts), M=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'], p=function(n){return ('0'+n).slice(-2);};
       var z=p(x.getUTCDate())+' '+M[x.getUTCMonth()]+' '+x.getUTCFullYear()+' '+p(x.getUTCHours())+p(x.getUTCMinutes())+'Z', l=p(x.getHours())+':'+p(x.getMinutes())+' local';
-      d.classList.remove('attn'); t.textContent='Crew papers: '+papersInfo.name; u.textContent='Uploaded '+z+' ('+l+') · tap to upload new papers';
-    } else { d.classList.add('attn'); t.textContent='Tap or drop crew papers here'; u.textContent='PDF or TXT'; }
+      var ph=document.documentElement.classList.contains('phone');
+      d.classList.remove('attn'); t.textContent=ph?'UPLOAD CREW PAPERS':'Crew papers: '+papersInfo.name;
+      u.textContent=ph?'Last uploaded: '+papersInfo.name+' \u00b7 '+z+' ('+l+')':'Uploaded '+z+' ('+l+') \u00b7 tap to upload new papers';
+    } else { var ph2=document.documentElement.classList.contains('phone'); d.classList.add('attn'); t.textContent=ph2?'UPLOAD CREW PAPERS':'Tap or drop crew papers here'; u.textContent=ph2?'Nothing uploaded yet':'PDF or TXT'; }
   }
+  (function(){ var l=document.getElementById('fullLink'); function lab(){ if(l) l.textContent=document.documentElement.classList.contains('full')?'Back to upload screen':'Show full worksheet'; }
+    lab(); if(l) l.onclick=function(){ var f=document.documentElement.classList.toggle('full'); try{ localStorage.setItem('dpwFull',f?'1':'0'); }catch(e){} lab(); try{ window.dispatchEvent(new Event('resize')); }catch(e){} };
+    paintPapers(); })();
   // aviationweather.gov blocks direct browser requests (no CORS header). Paste your Cloudflare Worker URL here,
   // e.g. 'https://metar-proxy.YOURNAME.workers.dev'. Leave empty to try the direct URL.
   var METAR_PROXY='https://dpw.cale-simmons.workers.dev/';
@@ -969,7 +996,20 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
   })();
 
   /* ---------- takeoff time badge ---------- */
+  function phoneInfo(){
+    var r=$('#phRoute'), tk=$('#phTko'), nw=$('#phIn'); if(!r) return;
+    var dep=A.DEP&&A.DEP.icao||'', arr=A.ARR&&A.ARR.icao||'', t=A.DEP&&A.DEP.refTime;
+    r.textContent=dep||arr?(dep||'----')+' \u2192 '+(arr||'----'):'';
+    if(!t){ tk.textContent=''; nw.textContent=''; return; }
+    var MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'], dd=new Date(t);
+    tk.textContent='Takeoff '+zt(dd)+' \u00b7 '+('0'+dd.getUTCDate()).slice(-2)+' '+MON[dd.getUTCMonth()]+' '+dd.getUTCFullYear();
+    var d=(dd.getUTCHours()*60+dd.getUTCMinutes())-(new Date().getUTCHours()*60+new Date().getUTCMinutes());
+    d=((d+720)%1440+1440)%1440-720;
+    var a=Math.abs(d), h=Math.floor(a/60), m=a%60, txt=h+'h '+('0'+m).slice(-2)+'m';
+    nw.textContent=d===0?'Takeoff now':(d>0?'in '+txt:txt+' ago');
+  }
   function renderTkoff(){
+    try{ phoneInfo(); }catch(e){}
     var t=A.DEP&&A.DEP.refTime, el=$('#tkoff');
     if(!t){ el.style.display='none'; return; }
     var dd=new Date(t), MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
