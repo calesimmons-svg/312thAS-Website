@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>312AS — 312th Airlift Squadron · v39</title>
+<title>312AS — 312th Airlift Squadron · v40</title>
 <style>
   :root{
     --bg:#e4dbc2; --panel:#f2ebd8; --panel-2:#e9e0c6; --ink:#252a19; --muted:#6a684f;
@@ -109,6 +109,8 @@
   }
   .tile:last-child{border-bottom:0}
   .tile:hover,.tile:focus-visible{background:var(--od);color:var(--on-od);border-left-color:var(--signal)}
+  .tile.split a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--signal)}
+  .tile.split a:hover{color:var(--signal)}
   .tile.tbd{cursor:default;color:var(--muted)}
   .tile.tbd:hover{background:transparent;color:var(--muted);border-left-color:transparent}
   .tile .tbd-note{flex:none;font:700 11px var(--mono);letter-spacing:.08em;color:var(--signal)}
@@ -1322,7 +1324,7 @@
       <a href="mailto:cale.simmons.2@us.af.mil">cale.simmons.2@us.af.mil</a>
     </span>
   </div>
-  <div class="ver">312AS website · v39</div>
+  <div class="ver">312AS website · v40</div>
 </footer>
 
 <script>
@@ -1354,7 +1356,7 @@ const SECTIONS = [
     ["New Person's Guide","how-to-be-a-reservist/"],["Power BI Currency Setup","power-bi/"],["Fix My Pubs","fix-my-pubs/"]]],
   ["🎲 Random", [
     ["Air Force Portal","https://www.my.af.mil"],["Afforgen","https://envision.af.mil/workspace/carbon/ri.carbon.main.workspace.12e1c112-60f3-4db5-b15f-8b16346fa882/ri.workshop.main.module.eadae571-d435-4de0-a522-d413a7b0dc3a?param.version=latest&param.page=page"],["vFSS","https://vfss.af.mil"],["My Vector Splash Page (VMPF)","https://af.okta.mil/app/UserHome?session_hint=AUTHENTICATED"],
-    ["Aircrew Pubs","https://usaf.dps.mil/teams/12679/Aircrew%20Pubs%20Library/Forms/Better.aspx?viewpath=%2Fteams%2F12679%2FAircrew%20Pubs%20Library%2FForms%2FBetter%2Easpx&id=%2Fteams%2F12679%2FAircrew%20Pubs%20Library%2FMaster%5FLibrary%5FVerified&viewid=8d6a520c%2Dd6ea%2D"],["Travis Sharepoint 60th","https://usaf.dps.mil/teams/60AMW/60thAirMobilityWingHome/"],["Travis Sharepoint 349th","https://usaf.dps.mil/sites/349AMW/SitePages/Home.aspx"],
+    ["Aircrew Pubs","https://usaf.dps.mil/teams/12679/Aircrew%20Pubs%20Library/Forms/Better.aspx?viewpath=%2Fteams%2F12679%2FAircrew%20Pubs%20Library%2FForms%2FBetter%2Easpx&id=%2Fteams%2F12679%2FAircrew%20Pubs%20Library%2FMaster%5FLibrary%5FVerified&viewid=8d6a520c%2Dd6ea%2D"],["Travis Sharepoint",[["60th","https://usaf.dps.mil/teams/60AMW/60thAirMobilityWingHome/"],["349th","https://usaf.dps.mil/sites/349AMW/SitePages/Home.aspx"]]],
     ["My Learning (ADLS)","https://lms-jets.cce.af.mil/"],["DAF E Learning","https://usaf.percipio.com/"],["IMR","https://asimsimr.health.mil/imr/MyIMR.aspx"],["My FSS","https://myfss.us.af.mil/USAFCommunity/s/login/?ec=302&startURL=%2FUSAFCommunity%2Fs%2F"],
     ["MyFitness","https://myfss.us.af.mil/USAFCommunity/s/usaf-fitness-management"],["AF Webmail","https://webmail.apps.mil/mail/"],["One Drive","https://usaf-my.dps.mil/"],
     ["Milconnect","https://milconnect.dmdc.osd.mil"],["Travis Alt Chamber / 60 AMW site","https://60thairmobilitywingtraining.setmore.com/"],
@@ -1383,6 +1385,17 @@ SECTIONS.forEach(([title, links], i) => {
 
   const tiles = document.createElement("div"); tiles.className = "tiles";
   links.forEach(([label, href]) => {
+    if (Array.isArray(href)) {          /* split tile: one label, several links */
+      const d = document.createElement("div"); d.className = "tile split";
+      const t = document.createElement("span"); t.append(label + " ");
+      href.forEach(([txt, h], k) => {
+        if (k) t.append(" / ");
+        const l = document.createElement("a"); l.href = h; l.target = "_blank"; l.rel = "noopener"; l.textContent = txt;
+        t.appendChild(l);
+      });
+      d.appendChild(t); tiles.appendChild(d);
+      return;
+    }
     const a = document.createElement("a"); a.className = "tile"; a.href = href;
     if (href !== "#") { a.target = "_blank"; a.rel = "noopener"; }
     const t = document.createElement("span"); t.textContent = label;
