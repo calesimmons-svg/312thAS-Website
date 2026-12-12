@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DPW Hero V85</title>
+<title>DPW Hero V86</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1d3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -286,6 +286,8 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
           <option>Specific ATC Departure Instructions</option>
           <option>Standard Instrument Departure (SID)</option>
           <option>MAJCOM-Certified Procedure</option>
+          <option>Takeoff Minimums</option>
+          <option>Continued Climb to MSA</option>
         </select></div>
       <div class="cell bx"><label>* Min Climb Gradient 2</label><input type="text" inputmode="decimal" data-k="mcg2">
         <select class="mcgsel" data-k="mcgType2" aria-label="Departure procedure type for the min climb gradient">
@@ -298,6 +300,8 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
           <option>Specific ATC Departure Instructions</option>
           <option>Standard Instrument Departure (SID)</option>
           <option>MAJCOM-Certified Procedure</option>
+          <option>Takeoff Minimums</option>
+          <option>Continued Climb to MSA</option>
         </select></div>
       <div class="cell bx"><label>† ATC Climb Gradient</label><input type="text" inputmode="decimal" data-k="atc">
         <input type="text" class="sidname" data-k="atcSid" placeholder="SID name" maxlength="30" autocapitalize="characters" aria-label="SID name for the ATC climb gradient"></div>
@@ -420,6 +424,20 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
   (function(){ var l=document.getElementById('fullLink'); function lab(){ if(l) l.textContent=document.documentElement.classList.contains('full')?'Back to upload screen':'Show full worksheet'; }
     lab(); if(l) l.onclick=function(){ var f=document.documentElement.classList.toggle('full'); try{ localStorage.setItem('dpwFull',f?'1':'0'); }catch(e){} lab(); try{ window.dispatchEvent(new Event('resize')); }catch(e){} };
     paintPapers(); setInterval(paintPapers,30000); })();
+  /* Tab order in the climb block: each gradient, then the altitude below it */
+  (function(){
+    var ORDER=['mcg1','alt1','mcgType','mcg2','alt2','mcgType2','atc','alt3','atcSid','obsHt','obsDist','mag','magAlt','magApp'];
+    document.addEventListener('keydown',function(e){
+      if(e.key!=='Tab'||e.altKey||e.ctrlKey||e.metaKey) return;
+      var t=e.target, k=t&&t.getAttribute&&t.getAttribute('data-k'); if(!k) return;
+      var i=ORDER.indexOf(k); if(i<0) return;
+      var d=e.shiftKey?-1:1, j=i+d, n=null;
+      while(j>=0&&j<ORDER.length){ var el=document.querySelector('[data-k="'+ORDER[j]+'"]'); if(el&&!el.disabled&&el.offsetParent!==null){ n=el; break; } j+=d; }
+      if(!n&&!e.shiftKey&&i===ORDER.length-1) n=document.getElementById('custNotes');
+      if(!n) return;
+      e.preventDefault(); n.focus(); try{ if(n.select&&n.tagName==='INPUT') n.select(); }catch(x){}
+    },true);
+  })();
   // aviationweather.gov blocks direct browser requests (no CORS header). Paste your Cloudflare Worker URL here,
   // e.g. 'https://metar-proxy.YOURNAME.workers.dev'. Leave empty to try the direct URL.
   var METAR_PROXY='https://dpw.cale-simmons.workers.dev/';
