@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>C-5 Spotting over Travis · v30</title>
+<title>C-5 Spotting over Travis · v31</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600&family=Yellowtail&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -397,7 +397,7 @@ table.lb th:nth-child(7),table.lb td:nth-child(7){text-align:center;width:130px}
 </section>
 <p class="about"><b>Where this data comes from.</b> Everything on this page is pulled from open-source, community-run feeds: ADS-B from adsb.lol, adsb.fi and airplanes.live, plus satellite ADS-C position reports over the oceans from airframes.io (marked SAT). It's the same public data anyone can see on a flight-tracking site. None of it comes from official USAF sources. A small Cloudflare Worker checks those feeds every 5 minutes for 50 C-5M tails, saves each position it hears, and tallies this year's flights and countries. Oceanic data provided by Airframes.io and its community of feeders. Aircraft only show up when they're broadcasting and a hobbyist receiver hears them, so gaps and missed flights are normal.</p>
 <div class="updated">Last updated Nov 21, 2026 · V30</div>
-<div class="ver">V30</div>
+<div class="ver">V31</div>
 
 <script>
 const HOME={lat:38.2627,lon:-121.9275,name:'Travis',icao:'KSUU'}; // Travis AFB
@@ -421,10 +421,10 @@ const cardw=b=>CARDW[Math.round(b/45)%8];
 const TAILS={ae051a:'68-0213',ae051d:'68-0216',ae055b:'84-0060',ae055d:'84-0062',ae0567:'85-0010',ae0568:'86-0011',ae056d:'86-0016',ae0570:'86-0019',ae0575:'86-0024',ae0577:'86-0026',ae0579:'87-0028',ae057a:'87-0029',ae057b:'87-0030',ae057d:'87-0032',ae0587:'87-0042',ae0589:'87-0044',ae053e:'69-0024',ae0559:'83-1285',ae055c:'84-0061',ae055e:'85-0001',ae055f:'85-0002',ae0560:'85-0003',ae0561:'85-0004',ae0562:'85-0005',ae0564:'85-0007',ae0565:'85-0008',ae056a:'86-0013',ae056c:'86-0015',ae056e:'86-0017',ae0571:'86-0020',ae0576:'86-0025',ae0580:'87-0035',ae0581:'87-0036',ae0585:'87-0040',ae058a:'87-0045',ae0569:'86-0012',ae056b:'86-0014',ae0578:'87-0027',ae057c:'87-0031',ae057e:'87-0033',ae0582:'87-0037',ae0584:'87-0039',ae0586:'87-0041',ae0563:'85-0006',ae0566:'85-0009',ae056f:'86-0018',ae0572:'86-0021',ae0574:'86-0023',ae0583:'87-0038',ae0588:'87-0043'};
 // [short name, full name, ICAO hex codes]. Tail numbers for all 50 come from TAILS above.
 const BASES=[
- ['Travis','Travis AFB',['ae051a','ae051d','ae055b','ae055d','ae0567','ae0568','ae056d','ae0570','ae0575','ae0577','ae0579','ae057a','ae057b','ae057d','ae0587','ae0589']],
- ['Dover','Dover AFB',['ae053e','ae0559','ae055c','ae055e','ae055f','ae0560','ae0561','ae0562','ae0564','ae0565','ae056a','ae056c','ae056e','ae0571','ae0576','ae0580','ae0581','ae0585','ae058a']],
- ['Westover','Westover ARB',['ae0569','ae056b','ae0578','ae057c','ae057e','ae0582','ae0584','ae0586']],
- ['Kelly','Kelly Field / JBSA-Lackland',['ae0563','ae0566','ae056f','ae0572','ae0574','ae0583','ae0588']]];
+ ['Travis','Travis AFB',['ae051a','ae051d','ae055b','ae055d','ae0567','ae056d','ae0570','ae0577','ae0579','ae057a','ae057b','ae0587','ae0589','ae0562']],
+ ['Dover','Dover AFB',['ae053e','ae0559','ae055c','ae055e','ae055f','ae0560','ae0561','ae0564','ae0565','ae056a','ae056c','ae056e','ae0571','ae0576','ae0580','ae0581','ae0585','ae058a','ae057d']],
+ ['Westover','Westover ARB',['ae0569','ae056b','ae0578','ae057c','ae057e','ae0582','ae0584','ae0586','ae0568']],
+ ['Kelly','Kelly Field / JBSA-Lackland',['ae0563','ae0566','ae056f','ae0572','ae0574','ae0583','ae0588','ae0575']]];
 const FLEET=BASES.flatMap(([base,baseName,hx])=>hx.map(hex=>({hex,tail:TAILS[hex]||hex.toUpperCase(),base,baseName})));
 const BYHEX=Object.fromEntries(FLEET.map(f=>[f.hex,f]));
 const CN={US:'United States',GU:'Guam',JP:'Japan',KR:'South Korea',PH:'Philippines',AU:'Australia',NZ:'New Zealand',DE:'Germany',GB:'United Kingdom',ES:'Spain',IT:'Italy',TR:'Türkiye',QA:'Qatar',AE:'UAE',KW:'Kuwait',JO:'Jordan',DJ:'Djibouti',MH:'Marshall Islands',CA:'Canada',SA:'Saudi Arabia',IS:'Iceland',PT:'Portugal (Azores)',EG:'Egypt',BH:'Bahrain',NL:'Netherlands',FR:'France',PL:'Poland',MX:'Mexico',KE:'Kenya',IL:'Israel',GR:'Greece',IQ:'Iraq',AF:'Afghanistan',SG:'Singapore',TH:'Thailand',IN:'India',BS:'Bahamas',PR:'Puerto Rico',CU:'Cuba'};
