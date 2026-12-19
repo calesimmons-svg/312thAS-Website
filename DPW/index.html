@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DPW Hero V86</title>
+<title>DPW Hero V88</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1d3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -423,7 +423,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
   }
   (function(){ var l=document.getElementById('fullLink'); function lab(){ if(l) l.textContent=document.documentElement.classList.contains('full')?'Back to upload screen':'Show full worksheet'; }
     lab(); if(l) l.onclick=function(){ var f=document.documentElement.classList.toggle('full'); try{ localStorage.setItem('dpwFull',f?'1':'0'); }catch(e){} lab(); try{ window.dispatchEvent(new Event('resize')); }catch(e){} };
-    paintPapers(); setInterval(paintPapers,30000); })();
+    paintPapers(); setInterval(paintPapers,30000); try{ syncVr(); }catch(e){} })();
   /* Tab order in the climb block: each gradient, then the altitude below it */
   (function(){
     var ORDER=['mcg1','alt1','mcgType','mcg2','alt2','mcgType2','atc','alt3','atcSid','obsHt','obsDist','mag','magAlt','magApp'];
@@ -615,13 +615,19 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     $('#rwyNote').textContent=(A[sel].rwys&&A[sel].rwys.length)?'Runway data: OurAirports. Verify against FLIP/Jepp.':(list.length?'Runway names from papers. Lengths need runway data.':'');
     try{ loadWind(); }catch(e){}
   }
+  /* ForeFlight Web "Airport Elevation (MSL)" (ft), read 19 Dec 2026. Overrides OurAirports / papers-derived / METAR elevation. FFSCREEN: ForeFlight lists MIPS procedures (legend: 16 ft). */
+  var FFELEV={"KSUU":63,"KDOV":29,"KBGR":192,"PHNL":14,"KCEF":241,"KPSM":100,"KTCM":322,"HDAM":49,"PHNG":23,"PHTO":38,"PAED":213,"PGUA":617,"PKWA":16,"PMDY":12,"PWAK":23,"KVPS":84,"KWRI":141,"CYQX":496,"CYYT":461,"EBCV":194,"EDDF":363,"EGUL":32,"EGUN":32,"EIDW":243,"EINN":47,"ETAD":1197,"ETAR":781,"FJDG":13,"HECA":468,"LBSF":1745,"LCRA":75,"LDZA":353,"LEMO":285,"LERT":86,"LETO":2026,"LGSA":490,"LHPA":481,"LICZ":79,"LIPA":413,"LKPR":1234,"LPAZ":308,"LPLA":180,"LRCK":353,"LROP":314,"LTAG":232,"LTBA":94,"LTBJ":410,"OBBI":8,"OBBS":139,"OEPS":1645,"OJAM":2555,"OKKK":204,"OMAA":83,"OMAM":77,"OMFJ":153,"ORBI":114,"OTBH":132,"RJOI":10,"RJSM":119,"RJTY":462,"RKJK":30,"RKSO":41,"RKSS":59,"RKTN":120,"ROAH":11,"RODN":143,"UAAA":2238,"UGSB":37,"UGTB":1578,"UKBB":427,"UTAA":693,"UTDD":2575};
+  var FFSCREEN={"LHPA":"16"};
+  function ffElev(ic){ return (ic&&FFELEV[ic]!==undefined)?String(FFELEV[ic]):null; }
   function applyRunway(ident,r,quiet){
     ident=normRwy(ident); var m=ident.match(/^(\d{2})([LCR]?)$/); if(!m) return; A[sel].chosen=ident;
     var hdg=parseInt(m[1],10)*10; if(hdg===0) hdg=360;
     setField('rwyHdg',String(hdg).padStart(3,'0'),'auto');
     fields.slope.value=''; fields.slope.classList.remove('auto','derived'); fields.up.checked=fields.dn.checked=false; A[sel].slopeNote='';
     if(r&&r.len) setField('rwyLen',String(r.len),'auto'); else if(!quiet){ fields.rwyLen.value=''; fields.rwyLen.classList.remove('auto','derived'); }
-    if(r&&r.elev!==null&&r.elev!==undefined&&r.elev!=='') { if(!fields.fieldElev.value) setField('fieldElev',String(Math.round(r.elev)),'derived'); }
+    var ffe=ffElev(A[sel].icao), fe0=fields.fieldElev;
+    if(ffe!==null){ if(!(fe0.value&&!fe0.classList.contains('auto')&&!fe0.classList.contains('derived'))) setField('fieldElev',ffe,'derived'); }
+    else if(r&&r.elev!==null&&r.elev!==undefined&&r.elev!=='') { if(!fields.fieldElev.value) setField('fieldElev',String(Math.round(r.elev)),'derived'); }
     var sl=null, ends=null, nn=notam[A[sel].icao]||{}, SLOPE_MIN=0.2;
     if(r&&r.len&&r.elev!=null&&r.opp!=null&&r.elev!==r.opp){ sl=(r.opp-r.elev)/r.len*100; ends=[r.elev,r.opp]; A[sel].slopeNote='Slope from runway-end elevations (OurAirports).'; }
     else if(r&&r.len&&nn[ident]&&nn[recip(ident)]&&!isNaN(nn[ident].der)&&!isNaN(nn[recip(ident)].der)){ sl=(nn[ident].der-nn[recip(ident)].der)/r.len*100; ends=[nn[ident].der,nn[recip(ident)].der]; A[sel].slopeNote='Slope from DER elevations in the departure NOTAMs.'; }
@@ -635,13 +641,14 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     // sloped: higher of the runway's highest end and the field elevation; no slope: lower of the runway's lowest end and the field elevation
     A[sel].elevInfo=ends?{base:(sloped?Math.max(ends[0],ends[1]):Math.min(ends[0],ends[1])),sloped:sloped}:null;
     if(ends){ fields.rwyElev.value=''; fields.rwyElev.classList.remove('auto','derived'); syncRwyElev(); }
+    else if(ffe!==null) setField('rwyElev',ffe,'auto');
     else if(r&&r.elev!=null&&r.elev!=='') setField('rwyElev',String(Math.round(r.elev)),'auto');
     $('#slopeNote').textContent=A[sel].slopeNote||'';
     var n=notam[A[sel].icao]&&notam[A[sel].icao][ident];
     var sf=fields.screen;
     if(!(sf.value&&!sf.classList.contains('auto')&&!sf.classList.contains('derived'))){
       sf.value=''; sf.classList.remove('auto','derived');
-      if(n&&n.screen) setField('screen',n.screen,'auto'); else setField('screen','0','derived');
+      if(n&&n.screen) setField('screen',n.screen,'auto'); else if(FFSCREEN[A[sel].icao]) setField('screen',FFSCREEN[A[sel].icao],'derived'); else setField('screen','0','derived');
     }
     if(n){ if(n.mcg) setField('mcg1',n.mcg,'auto'); if(n.alt) setField('alt1',n.alt,'auto'); }
     applyRsc(sel);
@@ -699,7 +706,8 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     if(w.wdir) setField('wdir',w.wdir,'auto');
     if(w.wvel) setField('wvel',w.wvel,'auto');
     if(w.wgust) setField('wgust',w.wgust,'auto');
-    if(w.pa&&w.alt) setField('fieldElev',String(Math.round(parseFloat(w.pa)-(29.92-w.alt)*1000)),'derived');
+    if(ffElev(A[sel].icao)!==null) setField('fieldElev',ffElev(A[sel].icao),'derived');
+    else if(w.pa&&w.alt) setField('fieldElev',String(Math.round(parseFloat(w.pa)-(29.92-w.alt)*1000)),'derived');
   }
   function recip(id){
     var m=normRwy(id).match(/^(\d{2})([LCR]?)$/); if(!m) return id;
@@ -1441,7 +1449,8 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     if(o.wdir!==undefined&&o.wdir!==null) setField('wdir',o.wdir==='VRB'?'VRB':String(o.wdir).padStart(3,'0'),'auto');
     if(o.wspd!==undefined&&o.wspd!==null) setField('wvel',String(o.wspd),'auto');
     if(o.wgst) setField('wgust',String(o.wgst),'auto');
-    if(o.elev!==undefined&&o.elev!==null&&!fields.fieldElev.value) setField('fieldElev',String(Math.round(o.elev*3.28084)),'derived');
+    if(ffElev(a.icao)!==null) setField('fieldElev',ffElev(a.icao),'derived');
+    else if(o.elev!==undefined&&o.elev!==null&&!fields.fieldElev.value) setField('fieldElev',String(Math.round(o.elev*3.28084)),'derived');
     var fe=parseFloat(fields.fieldElev.value);
     if(o.altim&&!isNaN(fe)) setField('pa',String(Math.round(fe+(29.92-o.altim*0.02953)*1000)),'derived');
     applyRsc(sel);
@@ -1522,7 +1531,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     var f=fields.vrLen, rl=fields.rwyLen.value;
     if(f.value&&!f.classList.contains('derived')&&!f.classList.contains('auto')) return; // typed by the user
     f.value=''; f.classList.remove('auto','derived');
-    if(rl) setField('vrLen',rl,'derived');
+    setField('vrLen','/','derived'); // default is just a slash; type a VR length only if it differs
   }
   function calc(){
     renderNotes(); syncVr(); syncRwyElev();
