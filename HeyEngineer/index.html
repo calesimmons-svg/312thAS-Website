@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Hey Engineer v11 — C-5M Step Climb</title>
+<title>Hey Engineer v24 — C-5M Step Climb</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0d1824">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hey Engineer">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{
   color-scheme: dark;
@@ -20,16 +28,24 @@ body{margin:0;background:var(--bg);color:var(--ink);
 header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .logo{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);
   border-radius:14px;padding:6px 14px 6px 8px}
-.logo svg{width:74px;height:46px;display:block}
-.logo b{font-size:26px;letter-spacing:.14em;font-weight:900;color:var(--accent)}
+.logo .eye{transform-box:fill-box;transform-origin:center;transition:transform .1s ease-out}
+.logo .pup{transform-box:fill-box;transform-origin:center;transition:transform .1s ease-out}
+.logo.bulge .eye{transform:scale(1.5)}.logo.bulge .pup{transform:scale(.55)}
+.logo svg{width:92px;height:92px;display:block;flex:0 0 auto}
+.logo b{font-size:32px;letter-spacing:.01em;line-height:1.05;font-weight:900;color:var(--accent)}
 h1{margin:0;font-size:24px;letter-spacing:.04em}
-.sub{color:var(--muted);font-size:13px;margin-top:2px}
+.sub{color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.5}
+.sub span{display:block}.sub span.curT{color:var(--accent);font-weight:700}
 .chartBtns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 .chartsBtn{background:var(--panel);color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:700;cursor:pointer}
 [hidden]{display:none!important}
 .mbar .seg4{display:flex}
 .seg button{font-size:13px}
 .setupBtn{width:100%;background:var(--panel);color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:12px;font-size:16px;font-weight:800;cursor:pointer;text-align:left}
+.lockrow{display:flex;gap:8px;margin-top:12px}.lockBtn,.clearBtn{flex:1;border-radius:10px;padding:12px;font-size:14px;font-weight:800;cursor:pointer;border:1px solid var(--line)}
+.lockBtn{background:#1f3a52;color:var(--accent)}.lockBtn.on{background:#1f5d3a;color:#bdf5d3;border-color:#2f8f5a}
+.clearBtn{background:#3a1d22;color:#ffb4ae;border-color:#6b2f36}.clearBtn.arm{background:#e2453c;color:#fff}
+input:disabled{opacity:.7}.signBtn:disabled{opacity:.5}
 .setupDone{width:100%;margin-top:12px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:12px;font-size:15px;font-weight:800;cursor:pointer}
 .sumline{color:var(--muted);font-size:12.5px;margin:8px 2px 0;min-height:1em}
 .satrow{display:flex;gap:8px}
@@ -53,6 +69,17 @@ h1{margin:0;font-size:24px;letter-spacing:.04em}
   padding:3px 9px;border-radius:99px;font-weight:700}
 .grid{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}
 @media(max-width:780px){.grid{grid-template-columns:1fr}}
+.trk{margin-top:14px}
+.mview.trkView{background:var(--panel);color:var(--ink);padding:14px}
+.trkGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.trkTap{display:flex;flex-direction:column;align-items:center;gap:4px;background:#0c1a28;border:2px solid var(--line);border-radius:14px;padding:14px 8px;color:var(--ink);cursor:pointer;font:inherit}
+.trkTap.wide{grid-column:1 / -1}
+.trkTap:active{transform:scale(.97);border-color:var(--accent)}
+.trkTap .em{font-size:40px;line-height:1}.trkTap .lb{font-size:14px;font-weight:800;text-align:center}
+.trkTap .ct{font-size:34px;font-weight:900;color:var(--good)}.trkTap .lt{font-size:11.5px;color:var(--muted)}
+.trkLogT{margin:14px 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.trkLog{max-height:220px;overflow:auto;font-size:13.5px;line-height:1.7;-webkit-overflow-scrolling:touch}
+.trkLog div{border-bottom:1px solid var(--line);padding:2px 0}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
 label{display:block;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin:10px 0 4px}
 label:first-child{margin-top:0}
@@ -101,31 +128,55 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
 <body>
 <div class="wrap">
 <header>
-  <div class="logo" aria-label="CLIMB logo">
-    <svg viewBox="0 0 120 70" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <g transform="rotate(-18 60 38)" fill="#5cc8ff">
-        <!-- fuselage -->
-        <path d="M6 40 C6 34 14 31 30 31 L88 31 C104 31 116 35 116 39 C116 43 104 46 88 46 L30 46 C14 46 6 44 6 40Z"/>
-        <!-- T-tail -->
-        <path d="M10 33 L22 8 L30 8 L30 32Z"/>
-        <path d="M14 11 L42 11 L42 15 L14 15Z"/>
-        <!-- high wing -->
-        <path d="M52 32 L82 32 L62 6 L54 6Z" fill="#9fdcff"/>
-        <!-- engine pods -->
-        <rect x="58" y="20" width="16" height="6" rx="3" fill="#0d1824" stroke="#5cc8ff" stroke-width="2"/>
-        <!-- cockpit window -->
-        <path d="M100 34 L110 36 L110 38 L98 38Z" fill="#0d1824"/>
-      </g>
-      <path d="M14 62 H100" stroke="#5cc8ff" stroke-width="2" stroke-dasharray="3 5" opacity=".5"/>
-    </svg>
-    <b>CLIMB</b>
+  <div class="logo" aria-label="Hey Engineer logo">
+    <svg aria-hidden="true" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="50" cy="97" rx="30" ry="13" fill="#5cc8ff"/>
+  <rect x="62" y="84" width="9" height="13" rx="1.5" fill="#fff" stroke="#294158" stroke-width="1"/>
+  <rect x="64" y="81" width="2" height="6" fill="#e2453c"/><rect x="67.5" y="81" width="2" height="6" fill="#2a7de1"/>
+  <path d="M36 84 L50 92 L64 84 L58 80 L42 80Z" fill="#fff"/>
+  <circle cx="19" cy="60" r="6" fill="#f2c79c"/><circle cx="81" cy="60" r="6" fill="#f2c79c"/>
+  <circle cx="50" cy="58" r="31" fill="#ffd9b0"/>
+  <path d="M19 52 A31 31 0 0 1 81 52 Q50 44 19 52Z" fill="#2a7de1"/>
+  <path d="M19 52 Q50 44 81 52 L81 57 Q50 49 19 57Z" fill="#1b4f95"/>
+  <rect x="48.8" y="17" width="2.4" height="9" fill="#555"/>
+  <ellipse cx="50" cy="15" rx="22" ry="3.2" fill="#9fdcff" fill-opacity=".25"/>
+  <g transform="translate(50 15)"><g>
+    <animateTransform attributeName="transform" type="scale" values="1 1;0 1;-1 1;0 1;1 1" dur="0.45s" repeatCount="indefinite"/>
+    <path d="M0 0 C-6 -3.2 -15 -3.2 -22 -0.6 C-15 1.8 -6 2 0 0Z" fill="#e2453c"/>
+    <path d="M0 0 C6 -3.2 15 -3.2 22 -0.6 C15 1.8 6 2 0 0Z" fill="#f4c20d"/>
+  </g><circle r="2.6" fill="#222"/></g>
+  <g class="eye"><circle cx="37" cy="66" r="10.5" fill="#fff" fill-opacity=".85" stroke="#222" stroke-width="3"/>
+  <circle class="pup" cx="38.5" cy="66.5" r="3.2" fill="#222"/><circle class="pup" cx="39.6" cy="65.4" r="1" fill="#fff"/></g>
+  <g class="eye"><circle cx="63" cy="66" r="10.5" fill="#fff" fill-opacity=".85" stroke="#222" stroke-width="3"/>
+  <circle class="pup" cx="64.5" cy="66.5" r="3.2" fill="#222"/><circle class="pup" cx="65.6" cy="65.4" r="1" fill="#fff"/></g>
+  <path d="M47.5 65 Q50 62 52.5 65" fill="none" stroke="#222" stroke-width="3"/>
+  <path d="M26.5 64 L20 62 M73.5 64 L80 62" stroke="#222" stroke-width="3"/>
+  <path d="M32 55 Q37 52 42 55 M58 55 Q63 52 68 55" fill="none" stroke="#7a4b21" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M38 80 Q50 88 62 80" fill="none" stroke="#8a3b2a" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M38 80 Q50 91 62 80 Q50 85 38 80Z" fill="#8a3b2a"/>
+  <rect x="47" y="81" width="6" height="6" rx="1" fill="#fff" stroke="#8a3b2a" stroke-width="1.2"/>
+  <g fill="none" stroke="#bfe9ff" stroke-linecap="round">
+    <line x1="58.5" y1="83" x2="58.5" y2="89" stroke-width="2.6">
+      <animate attributeName="y2" values="84;96;84" dur="1.8s" repeatCount="indefinite"/>
+    </line>
+  </g>
+  <circle cx="58.5" cy="90" r="2.4" fill="#bfe9ff" stroke="#8fd0f5" stroke-width=".6">
+    <animate attributeName="cy" values="85;97;85" dur="1.8s" repeatCount="indefinite"/>
+    <animate attributeName="r" values="1.6;3;1.6" dur="1.8s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="58.5" cy="99" r="1.6" fill="#bfe9ff" opacity="0">
+    <animate attributeName="cy" values="92;100" dur="1.8s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0;.9;0" dur="1.8s" repeatCount="indefinite"/>
+  </circle>
+</svg>
+
+    <b>Hey Engineer</b>
   </div>
   <div>
-    <h1>HEY ENGINEER</h1>
-    <div class="sub" id="subline">C-5M step climb altitude · 4 engines · Mach 0.77 · TO 1C-5M-1-1 Fig A5-31</div>
+    <h1>C-5M CLIMB PLANNER</h1>
+    <div class="sub" id="subline"></div>
   </div>
-  <div class="chartBtns"><button type="button" class="chartsBtn" data-open="0">.77 Mach</button><button type="button" class="chartsBtn" data-open="1">.79 Mach</button><button type="button" class="chartsBtn" data-open="2">Perf Ceiling 4-Eng</button><button type="button" class="chartsBtn" data-open="3">Perf Ceiling 3-Eng</button></div>
-  <span class="ver" style="margin-left:0">v11</span>
+    <span class="ver" style="margin-left:0">v24</span><span class="ver" id="offBadge" style="margin-left:6px;display:none;background:#1f5d3a;color:#bdf5d3">✓ offline ready</span>
 </header>
 
 <div class="seg modeSeg" id="modeSeg"><button type="button" data-mode="sc" class="on">Step Climb</button><button type="button" data-mode="pc">Performance Ceiling</button></div>
@@ -146,9 +197,14 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
         <div id="pcInputs" hidden>
           <label>Engines (performance ceiling)</label>
           <div class="seg" id="engSeg"><button type="button" data-e="4" class="on">4 engines · A4-13</button><button type="button" data-e="3">3 engines · A4-14</button></div>
+          <label>Chart</label>
+          <div class="seg" id="pcMachSeg"><button type="button" data-pm="" class="on">A4 ceiling</button><button type="button" data-pm="77">.77 Mach</button><button type="button" data-pm="79">.79 Mach</button></div>
+          <div class="unit" id="pcMachInfo"></div>
+          <div id="pcOnly">
           <label>Rate of climb (100 ft/min)</label>
           <div class="seg" id="rocSeg"><button type="button" data-r="0">0</button><button type="button" data-r="1">1</button><button type="button" data-r="2">2</button><button type="button" data-r="3" class="on">3</button></div>
           <div class="unit" id="rocInfo"></div>
+          </div>
           <div class="unit">Performance ceiling also needs SAT and current altitude below (for the 1-1 STD ATM comparison).</div>
         </div>
         <label for="sat">Static air temp — SAT (°C)</label>
@@ -156,6 +212,8 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
         <label for="calt">Current altitude (FL or feet)</label>
         <input id="calt" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 330 or 33000">
         <div class="unit">SAT + altitude give your ISA deviation, which picks the temperature curve in Auto.</div>
+        <div class="lockrow"><button type="button" id="lockBtn" class="lockBtn">🔒 Lock &amp; save</button><button type="button" id="clearBtn" class="clearBtn">Clear data</button></div>
+        <div class="unit" id="lockInfo">Everything you type is saved on this device automatically. Lock stops accidental edits.</div>
         <button type="button" id="setupDone" class="setupDone">Done — hide setup</button>
       </div>
     </div>
@@ -184,6 +242,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
         <div class="unit">Total burn = 4 engines × your number.</div>
         <div id="whenRes" class="res"></div>
       </div>
+      <button type="button" class="whenBtn" id="trkBtn" aria-haspopup="dialog">📋 Tracker ▾</button>
     </div>
   </div>
 
@@ -201,6 +260,22 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
     </div>
   </div>
 </div>
+</div>
+<div class="modal" id="trkModal" role="dialog" aria-label="Tracker">
+  <div class="mbar"><button class="tab on">📋 Tracker</button><span id="trkSum" style="color:var(--ink);font-size:14px;font-weight:700"></span><button class="x" id="trkClose">Close ✕</button></div>
+  <div class="mview trkView" id="trkView">
+    <div class="trkGrid">
+      <button type="button" class="trkTap" data-k="howdy"><span class="em">🤠</span><span class="lb">Howdys</span><span class="ct" id="ct-howdy">0</span><span class="lt" id="lt-howdy">—</span></button>
+      <button type="button" class="trkTap" data-k="fire"><span class="em">🔥</span><span class="lb">Log on/off the fire</span><span class="ct" id="ct-fire">0</span><span class="lt" id="lt-fire">—</span></button>
+      <button type="button" class="trkTap" data-k="fuel"><span class="em">⛽</span><span class="lb">What's the fuel at?</span><span class="ct" id="ct-fuel">0</span><span class="lt" id="lt-fuel">—</span></button>
+      <button type="button" class="trkTap" data-k="eng"><span class="em">🧑‍🔧</span><span class="lb">Hey eng</span><span class="ct" id="ct-eng">0</span><span class="lt" id="lt-eng">—</span></button>
+      <button type="button" class="trkTap" data-k="united"><span class="em">✈️</span><span class="lb">Says United</span><span class="ct" id="ct-united">0</span><span class="lt" id="lt-united">—</span></button>
+      <button type="button" class="trkTap" data-k="troop"><span class="em">💩</span><span class="lb">Troop sorties</span><span class="ct" id="ct-troop">0</span><span class="lt" id="lt-troop">—</span></button>
+    </div>
+    <div class="lockrow"><button type="button" class="lockBtn" id="trkUndo">↩ Undo last tap</button><button type="button" class="clearBtn" id="trkClear">Reset tracker</button></div>
+    <div class="trkLogT">Log (newest first, Zulu · local)</div>
+    <div class="trkLog" id="trkLog"></div>
+  </div>
 </div>
 
 <div class="modal" id="stdModal" role="dialog" aria-label="1-1 STD ATM">
@@ -305,10 +380,11 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
     'pc4':pcModel('4','A4-13'),
     'pc3':pcModel('3','A4-14')
   };
-  var mode='sc',mach='77',eng='4',M=MODELS['77'];
+  var mode='sc',mach='77',eng='4',pcMach=null,M=MODELS['77'];
+  function pcOn(){return mode==='pc'&&!pcMach;}
   var tempSC='auto',pcPick=null,calcTag=null,temp='auto';
   var dev={val:25,valid:false,sat:null,altFt:null,std:null};
-  function modelKey(){return mode==='sc'?mach:'pc'+eng;}
+  function modelKey(){return pcOn()?'pc'+eng:mach;}
 
   function altDev(w,d){
     var D=M.devs;
@@ -437,7 +513,12 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
   var tempSeg=$('tempSeg'),machSeg=$('machSeg'),engSeg=$('engSeg'),modeSeg=$('modeSeg'),tempInfo=$('tempInfo');
   var setupBtn=$('setupBtn'),setupBody=$('setupBody'),sumLine=$('sumLine');
   var tbl=$('tbl'),tblTitle=$('tblTitle'),tblSub=$('tblSub');
-  var asked=false,setupOpen=true;
+  var asked=false,setupOpen=true,locked=false,clearArmed=null;
+  function applyLock(){
+    [bow,pay,fuel,sat,calt,$('satSign')].forEach(function(i){i.disabled=locked;});
+    $('lockBtn').textContent=locked?'🔓 Unlock to edit':'🔒 Lock & save';$('lockBtn').classList.toggle('on',locked);
+    $('lockInfo').textContent=locked?'Locked — your numbers are saved and cannot be changed by accident.':'Everything you type is saved on this device automatically. Lock stops accidental edits.';
+  }
 
   function num(inp){
     var s=inp.value.replace(/[^0-9.]/g,'');if(!s)return null;
@@ -469,7 +550,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
     else{dev.val=25;dev.valid=false;}
   }
   function resolveTemp(){
-    if(mode==='pc'){calcTag=dev.valid?calcKey(dev.val):null;temp=pcPick||calcTag||'pc10';}
+    if(pcOn()){calcTag=dev.valid?calcKey(dev.val):null;temp=pcPick||calcTag||'pc10';}
     else{calcTag=null;temp=tempSC;}
   }
   function renderTempInfo(){
@@ -477,14 +558,14 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
     if(dev.valid){
       var d=dev.val;
       h='SAT '+Math.round(dev.sat)+'°C at FL'+Math.round(dev.altFt/100)+'; 1-1 STD ATM = '+dev.std.toFixed(1)+'°C → ISA '+sg(d)+'°C';
-      if(mode==='pc'){
+      if(pcOn()){
         h+=' → '+labelOf(calcTag)+' line'+(pcPick?' (you picked '+labelOf(pcPick)+')':'');
         if(d>30.5){h+=' — warmer than the +30 line, using +30';cls='amber';}
       }else if(temp==='auto'){
         var top=M.devs[M.devs.length-1][0];
         h+=' → '+bracketLabel();if(d>top+0.5){h+=' (warmer than the chart goes — using the +'+top+'°C curve)';cls='amber';}
       }else h+=' · manual curve (tap Auto to follow SAT)';
-    }else if(mode==='pc'){h='Enter SAT + current altitude in Setup to calculate the line. Using STD−30 to STD+10 until then.';cls='amber';}
+    }else if(pcOn()){h='Enter SAT + current altitude in Setup to calculate the line. Using STD−30 to STD+10 until then.';cls='amber';}
     else if(temp==='auto'){h='Auto needs SAT + current altitude (Setup). Using the +25°C curve until then.';cls='amber';}
     else h='Manual curve. Auto follows SAT + altitude from Setup.';
     tempInfo.textContent=h;tempInfo.className='unit'+(cls?' '+cls:'');renderStdIcon();
@@ -496,7 +577,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
   function calcLines(){
     if(!dev.valid)return null;
     var r=function(v){return (v<0?'\u2212':'')+Math.abs(v).toFixed(1);};
-    var l3=(mode==='pc')?('\u2192 '+labelOf(calcTag)+' line'):('\u2192 '+(temp==='auto'?bracketLabel():labelOf(temp)));
+    var l3=(pcOn())?('\u2192 '+labelOf(calcTag)+' line'):('\u2192 '+(temp==='auto'?bracketLabel():labelOf(temp)));
     return ['FL'+Math.round(dev.altFt/100)+' ('+fmt(dev.altFt)+' ft) \u2192 STD ATM '+r(dev.std)+'\u00B0C',
             'SAT '+r(dev.sat)+'\u00B0C \u2212 ('+r(dev.std)+'\u00B0C) = '+sg(dev.val)+'\u00B0C  (ISA '+sg(dev.val)+')',l3];
   }
@@ -518,7 +599,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
     $('stdCap').innerHTML=L3?('<b>1-1 STD ATM</b><br>'+L3[0]+'<br>'+L3[1]+'<br>'+L3[2]+'<br><i>Tap to enlarge</i>'):'<b>1-1 STD ATM</b><br>Enter SAT + current altitude in Setup to see the calculation on the chart.<br><i>Tap to view the table</i>';
   }
   function curveLabel(){
-    if(mode==='pc')return labelOf(temp)+' line'+((calcTag===temp&&!pcPick)?' (1-1 STD ATM)':'');
+    if(pcOn())return labelOf(temp)+' line'+((calcTag===temp&&!pcPick)?' (1-1 STD ATM)':'');
     if(temp==='auto')return dev.valid?('ISA '+sg(dev.val)+' (auto)'):'+25°C curve (no SAT yet)';
     return labelOf(temp);
   }
@@ -541,12 +622,12 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
   }
 
   function buildTemps(){
-    tempSeg.innerHTML='';tempSeg.className='seg'+(mode==='pc'?' grid2':'');
-    var list=mode==='sc'?[['auto','Auto (SAT)']].concat(M.temps):M.temps;
+    tempSeg.innerHTML='';tempSeg.className='seg'+(pcOn()?' grid2':'');
+    var list=!pcOn()?[['auto','Auto (SAT)']].concat(M.temps):M.temps;
     list.forEach(function(t){
       var b=document.createElement('button');b.type='button';b.dataset.t=t[0];
       var sp=document.createElement('span');sp.textContent=t[1];b.appendChild(sp);
-      if(mode==='pc'&&t[0]===calcTag){var tg=document.createElement('span');tg.className='tag';tg.textContent=TAG;b.appendChild(tg);b.classList.add('tagged');}
+      if(pcOn()&&t[0]===calcTag){var tg=document.createElement('span');tg.className='tag';tg.textContent=TAG;b.appendChild(tg);b.classList.add('tagged');}
       if(t[0]===temp)b.classList.add('on');
       tempSeg.appendChild(b);
     });
@@ -554,12 +635,14 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
   function applyModel(){
     M=MODELS[modelKey()];WMAX=M.wmax;AMIN=M.amin;AMAX=M.amax;XM=(M.kind==='pc')?950:WMAX;
     var pc=(M.kind==='pc');
-    $('machWrap').hidden=pc;$('pcInputs').hidden=!pc;
+    $('machWrap').hidden=pc;$('pcInputs').hidden=(mode!=='pc');$('pcOnly').hidden=!pc;$('engSeg').previousElementSibling.hidden=!pc;$('engSeg').hidden=!pc;
+    Array.prototype.forEach.call($('pcMachSeg').children,function(c){c.classList.toggle('on',(c.dataset.pm||null)===pcMach);});
+    $('pcMachInfo').textContent=pcMach?('Showing the step climb chart for Mach .'+pcMach+' (Fig '+(pcMach==='77'?'A5-31':'A5-32')+') instead of the A4 performance ceiling chart.'):'Performance ceiling charts A4-13 / A4-14. Pick .77 or .79 Mach to use that step climb chart instead.';
     Array.prototype.forEach.call(modeSeg.children,function(c){c.classList.toggle('on',c.dataset.mode===mode);});
     Array.prototype.forEach.call(machSeg.children,function(c){c.classList.toggle('on',c.dataset.m===mach);});
     Array.prototype.forEach.call(engSeg.children,function(c){c.classList.toggle('on',c.dataset.e===eng);});
-    $('subline').textContent=pc?('C-5M performance ceiling · '+M.eng+' engines · MCL · TO 1C-5M-1-1 Fig '+M.fig)
-                              :('C-5M step climb altitude · 4 engines · Mach '+M.mach+' · TO 1C-5M-1-1 Fig '+M.fig);
+    var TT=[['A5-31','Step Climb Altitude (4 Engines, Mach 0.77)'],['A5-32','Step Climb Altitude (4 Engines, Mach 0.79)'],['A4-13','Performance Ceiling (4 Engines, MCL)'],['A4-14','Performance Ceiling (3 Engines, MCL)']];
+    $('subline').innerHTML=TT.map(function(t){return '<span'+(t[0]===M.fig?' class="curT"':'')+'>Fig '+t[0]+' '+t[1]+'</span>';}).join('');
     $('noteTxt').textContent=M.note+(pc?'':' Chart altitude is pressure altitude, 2,000 ft step increments per the chart note.')+' Not a substitute for the flight manual or the OFP.';
   }
 
@@ -575,7 +658,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
   }
 
   function update(){
-    try{localStorage.setItem('heyEngineer.v1',JSON.stringify({b:bow.value,f:fuel.value,p:pay.value,s:sat.value,a:calt.value,t:tempSC,m:mach,md:mode,e:eng,fl:tfl.value,en:burn1.value,r:roc}));}catch(e){}
+    try{localStorage.setItem('heyEngineer.v1',JSON.stringify({b:bow.value,f:fuel.value,p:pay.value,s:sat.value,a:calt.value,t:tempSC,m:mach,md:mode,e:eng,fl:tfl.value,en:burn1.value,r:roc,pm:pcMach,lk:locked?1:0}));}catch(e){}
     computeDev();resolveTemp();renderTempInfo();buildTemps();
     Array.prototype.forEach.call($('rocSeg').children,function(c){c.classList.toggle('on',parseInt(c.dataset.r,10)===roc);});
     $('rocInfo').textContent=roc===3?'Chart line altitude (300 ft/min). Pick a lower rate to follow the fan up to a higher altitude.':'Following the rate-of-climb fan from the chart line to '+(roc*100)+' ft/min.';
@@ -674,6 +757,16 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
   function setMode(m){mode=m;applyModel();update();}
   whenBtn.addEventListener('click',function(){asked=!asked;update();});
   setupBtn.addEventListener('click',function(){setupOpen=!setupOpen;update();});
+  $('lockBtn').addEventListener('click',function(){locked=!locked;applyLock();update();});
+  $('clearBtn').addEventListener('click',function(){
+    var b=$('clearBtn');
+    if(!clearArmed){b.textContent='Tap again to erase';b.classList.add('arm');clearArmed=setTimeout(function(){clearArmed=null;b.textContent='Clear data';b.classList.remove('arm');},4000);return;}
+    clearTimeout(clearArmed);clearArmed=null;b.textContent='Clear data';b.classList.remove('arm');
+    try{localStorage.removeItem('heyEngineer.v1');}catch(e){}
+    [bow,pay,fuel,sat,calt,tfl,burn1].forEach(function(i){i.value='';});
+    locked=false;roc=3;mach='77';pcMach=null;mode='sc';eng='4';tempSC='auto';pcPick=null;asked=false;setupOpen=true;
+    applyLock();applyModel();update();
+  });
   $('setupDone').addEventListener('click',function(){setupOpen=false;update();});
   $('satSign').addEventListener('click',function(){
     var v=sat.value.replace(/\u2212/g,'-').trim();
@@ -683,14 +776,18 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
   tempSeg.addEventListener('click',function(e){
     var bt=e.target.closest('button');if(!bt)return;
     var key=bt.dataset.t;
-    if(mode==='sc')tempSC=key;else pcPick=(key===calcTag)?null:key;
+    if(!pcOn())tempSC=key;else pcPick=(key===calcTag)?null:key;
     update();
   });
   machSeg.addEventListener('click',function(e){var bt=e.target.closest('button');if(bt&&bt.dataset.m!==mach){
-    var old=mach;mach=bt.dataset.m;
+    var old=mach;mach=bt.dataset.m;if(mode==='pc'&&pcMach)pcMach=mach;
     if(tempSC!=='auto'){if(mach==='79')tempSC=(tempSC==='hot')?'t30':'t25';else tempSC=(tempSC==='t30')?'hot':'std';}
     applyModel();update();}});
   $('rocSeg').addEventListener('click',function(e){var bt=e.target.closest('button');if(bt){roc=parseInt(bt.dataset.r,10);update();}});
+  $('pcMachSeg').addEventListener('click',function(e){var bt=e.target.closest('button');if(!bt)return;
+    var v=bt.dataset.pm||null;pcMach=v;
+    if(v){mach=v;if(tempSC!=='auto'){if(mach==='79')tempSC=(tempSC==='hot')?'t30':(tempSC==='std'?'t25':tempSC);else tempSC=(tempSC==='t30')?'hot':((tempSC==='t25'||tempSC==='t20'||tempSC==='t10')?'std':tempSC);}}
+    applyModel();update();});
   engSeg.addEventListener('click',function(e){var bt=e.target.closest('button');if(bt&&bt.dataset.e!==eng){eng=bt.dataset.e;applyModel();update();}});
   modeSeg.addEventListener('click',function(e){var bt=e.target.closest('button');if(bt&&bt.dataset.mode!==mode){pcPick=null;setMode(bt.dataset.mode);}});
 
@@ -702,19 +799,56 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
   var s=null;
   try{s=JSON.parse(localStorage.getItem('heyEngineer.v1')||'null');}catch(e){}
   if(s){tfl.value=s.fl||'';burn1.value=s.en||'';bow.value=s.b||'';fuel.value=s.f||'';pay.value=s.p||'';sat.value=s.s||'';calt.value=s.a||'';
-    if(s.m==='79')mach='79';if(s.r!=null&&s.r>=0&&s.r<=3)roc=s.r;if(s.e==='3')eng='3';if(s.md==='pc')mode='pc';
+    if(s.m==='79')mach='79';if(s.pm==='77'||s.pm==='79'){pcMach=s.pm;mach=s.pm;}if(s.r!=null&&s.r>=0&&s.r<=3)roc=s.r;if(s.e==='3')eng='3';if(s.md==='pc')mode='pc';
     var ok={auto:1,std:1,hot:1,t10:1,t20:1,t25:1,t30:1};if(s.t&&ok[s.t])tempSC=s.t;
     if(mach==='79'&&(tempSC==='std'||tempSC==='hot'))tempSC=(tempSC==='hot')?'t30':'t25';
     if(mach==='77'&&/^t/.test(tempSC))tempSC=(tempSC==='t30')?'hot':'std';}
   setupOpen=!(num(bow)!=null&&num(fuel)!=null);
+  if(s&&s.lk&&num(bow)!=null&&num(fuel)!=null){locked=true;setupOpen=false;}
+  applyLock();
   applyModel();update();
+  (function(){ // tap tracker (Howdys, fire log) — kept on this device, separate from Setup data
+    var KEY='heyEngineer.tracker',LBL={howdy:['🤠','Howdy'],fire:['🔥','On/off the fire'],fuel:['⛽',"What's the fuel at?"],eng:['🧑‍🔧','Hey eng'],united:['✈️','Says United'],troop:['💩','Troop sorties']},KS=['howdy','fire','fuel','eng','united','troop'],D={howdy:[],fire:[],fuel:[],eng:[],united:[],troop:[]},arm=null;
+    try{var x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.howdy&&x.fire){KS.forEach(function(k){D[k]=x[k]||[];});}}catch(e){}
+    function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+    function zt(t){var d=new Date(t);return z2(d.getUTCHours())+z2(d.getUTCMinutes())+'Z';}
+    function lt(t){var d=new Date(t);return z2(d.getHours())+':'+z2(d.getMinutes());}
+    function day(t){var d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?'':(d.getMonth()+1)+'/'+d.getDate()+' ';}
+    var log=[];
+    function draw(){
+      var all=[];KS.forEach(function(k){D[k].forEach(function(t){all.push([t,k]);});});
+      all.sort(function(a,b){return b[0]-a[0];});
+      KS.forEach(function(k){$('ct-'+k).textContent=D[k].length;var l=D[k][D[k].length-1];$('lt-'+k).textContent=l?('last '+day(l)+zt(l)):'—';});
+      $('trkSum').textContent=KS.map(function(k){return LBL[k][0]+' '+D[k].length;}).join(' · ');
+      $('trkLog').innerHTML=all.length?all.slice(0,200).map(function(e){return '<div>'+LBL[e[1]][0]+' '+LBL[e[1]][1]+' — '+day(e[0])+zt(e[0])+' · '+lt(e[0])+'</div>';}).join(''):'<div style="color:var(--muted)">Nothing logged yet — tap a button.</div>';
+    }
+    $('trkBtn').addEventListener('click',function(){$('trkModal').classList.add('open');});
+    $('trkClose').addEventListener('click',function(){$('trkModal').classList.remove('open');});
+    Array.prototype.forEach.call(document.querySelectorAll('.trkTap'),function(b){b.addEventListener('click',function(){D[b.dataset.k].push(Date.now());save();draw();});});
+    $('trkUndo').addEventListener('click',function(){var all=[];KS.forEach(function(k){D[k].forEach(function(t){all.push([t,k]);});});if(!all.length)return;all.sort(function(a,b){return b[0]-a[0];});D[all[0][1]].pop();save();draw();});
+    $('trkClear').addEventListener('click',function(){var b=$('trkClear');
+      if(!arm){b.textContent='Tap again to reset';b.classList.add('arm');arm=setTimeout(function(){arm=null;b.textContent='Reset tracker';b.classList.remove('arm');},4000);return;}
+      clearTimeout(arm);arm=null;b.textContent='Reset tracker';b.classList.remove('arm');D={howdy:[],fire:[],fuel:[],eng:[],united:[],troop:[]};save();draw();});
+    draw();
+  })();
+  (function(){ // the nerd's eyes bulge at random: first after ~20 s, then every 12-35 s
+    var lg=document.querySelector('.logo');if(!lg)return;
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    function pop(){lg.classList.add('bulge');setTimeout(function(){lg.classList.remove('bulge');},700+Math.random()*900);setTimeout(pop,12000+Math.random()*23000);}
+    setTimeout(pop,20000);
+    window.__bulge=function(){lg.classList.toggle('bulge');};
+  })();
+  if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
+    navigator.serviceWorker.register('sw.js').then(function(){return navigator.serviceWorker.ready;}).then(function(){
+      return caches.match('index.html');}).then(function(h){if(h)$('offBadge').style.display='';}).catch(function(){});
+  }
   window.__heyEng={alt:alt,gwFor:gwFor,stdTemp:stdTemp,
     set:function(o){o=o||{};
       if('roc' in o)roc=o.roc;
       if(o.mode){mode=o.mode;pcPick=null;}if(o.m)mach=o.m;if(o.e)eng=o.e;
       if('bow' in o)bow.value=o.bow;if('fuel' in o)fuel.value=o.fuel;if('pay' in o)pay.value=o.pay;
       if('sat' in o)sat.value=o.sat;if('alt' in o)calt.value=o.alt;
-      if(o.t){if(mode==='pc')pcPick=o.t;else tempSC=o.t;}
+      if(o.t){if(pcOn())pcPick=o.t;else tempSC=o.t;}
       applyModel();update();}};
 })();
 </script>
