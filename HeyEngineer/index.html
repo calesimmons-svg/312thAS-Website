@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Hey Engineer v2 — C-5M Step Climb</title>
+<title>Hey Engineer v11 — C-5M Step Climb</title>
 <style>
 :root{
   color-scheme: dark;
@@ -24,7 +24,31 @@ header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14p
 .logo b{font-size:26px;letter-spacing:.14em;font-weight:900;color:var(--accent)}
 h1{margin:0;font-size:24px;letter-spacing:.04em}
 .sub{color:var(--muted);font-size:13px;margin-top:2px}
-.chartsBtn{margin-left:auto;background:var(--panel);color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:9px 14px;font-size:14px;font-weight:700;cursor:pointer}
+.chartBtns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.chartsBtn{background:var(--panel);color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:700;cursor:pointer}
+[hidden]{display:none!important}
+.mbar .seg4{display:flex}
+.seg button{font-size:13px}
+.setupBtn{width:100%;background:var(--panel);color:var(--accent);border:1px solid var(--accent);border-radius:10px;padding:12px;font-size:16px;font-weight:800;cursor:pointer;text-align:left}
+.setupDone{width:100%;margin-top:12px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:12px;font-size:15px;font-weight:800;cursor:pointer}
+.sumline{color:var(--muted);font-size:12.5px;margin:8px 2px 0;min-height:1em}
+.satrow{display:flex;gap:8px}
+.signBtn{width:56px;font-size:22px;font-weight:800;background:#0b1520;color:var(--accent);border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.fl{font-size:.8em;color:var(--good)}
+.unit.amber{color:var(--amber)}
+.seg.grid2{display:grid;grid-template-columns:1fr 1fr}.seg.grid2 button{border-bottom:1px solid var(--line)}
+.sumline{margin-bottom:10px}
+.stdIcon{display:flex;gap:12px;align-items:center;width:100%;margin-top:10px;background:#0c1a28;border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;color:var(--text);text-align:left;font:inherit}
+.stdIcon:active{border-color:var(--accent)}
+.stdThumb{flex:0 0 84px;width:84px;height:116px;border-radius:6px;overflow:hidden;background:#fff;display:block}
+.stdThumb svg{display:block;width:100%;height:100%}
+.stdCap{font-size:12.5px;line-height:1.35;color:var(--muted)}
+.stdCap b{color:#ffd84d;font-size:14px}
+.modeSeg{margin-bottom:14px}.modeSeg button{padding:13px 8px;font-size:15px}
+.seg button .tag{display:block;color:#ffd84d;font-size:10.5px;font-weight:800;margin-top:2px;line-height:1.15}
+.seg button.tagged{padding-top:7px;padding-bottom:7px}
+.seg button.tagged.on{background:#0d3b55;color:#fff;box-shadow:inset 0 0 0 2px var(--accent)}
+.whenBtn{width:100%;margin-top:12px;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:13px;font-size:16px;font-weight:800;cursor:pointer}
 .ver{font-size:12px;color:var(--accent-ink);background:var(--accent);
   padding:3px 9px;border-radius:99px;font-weight:700}
 .grid{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}
@@ -69,6 +93,8 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
 .mview{flex:1;overflow:auto;background:#fff;border-radius:10px;-webkit-overflow-scrolling:touch}
 .mview img{display:block;width:100%;height:auto;cursor:zoom-in}
 .mview.zoom img{width:220%;max-width:none;cursor:zoom-out}
+#stdView svg{display:block;width:100%;height:auto;cursor:zoom-in}
+#stdView.zoom svg{width:220%;max-width:none;cursor:zoom-out}
 .mhint{color:var(--muted);font-size:11.5px;margin-top:6px}
 </style>
 </head>
@@ -96,34 +122,69 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
   </div>
   <div>
     <h1>HEY ENGINEER</h1>
-    <div class="sub">C-5M step climb altitude · 4 engines · Mach 0.77 · TO 1C-5M-1-1 Fig A5-31</div>
+    <div class="sub" id="subline">C-5M step climb altitude · 4 engines · Mach 0.77 · TO 1C-5M-1-1 Fig A5-31</div>
   </div>
-  <button type="button" class="chartsBtn" id="chartsBtn">📈 Reference charts</button>
-  <span class="ver" style="margin-left:0">v2</span>
+  <div class="chartBtns"><button type="button" class="chartsBtn" data-open="0">.77 Mach</button><button type="button" class="chartsBtn" data-open="1">.79 Mach</button><button type="button" class="chartsBtn" data-open="2">Perf Ceiling 4-Eng</button><button type="button" class="chartsBtn" data-open="3">Perf Ceiling 3-Eng</button></div>
+  <span class="ver" style="margin-left:0">v11</span>
 </header>
+
+<div class="seg modeSeg" id="modeSeg"><button type="button" data-mode="sc" class="on">Step Climb</button><button type="button" data-mode="pc">Performance Ceiling</button></div>
 
 <div class="grid">
   <div>
     <div class="panel">
-      <label for="bow">BOW — basic operating weight (lb)</label>
-      <input id="bow" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 380000">
-      <label for="fuel">Fuel (lb)</label>
-      <input id="fuel" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 200000">
-      <label for="pay">Payload / cargo (lb) — optional</label>
-      <input id="pay" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
-      <div class="unit">Type 380000 or 380 (under 2,000 = thousands of lb).</div>
-      <label>Temperature</label>
-      <div class="seg" id="tempSeg">
-        <button type="button" data-t="std" class="on">STD +25°C &amp; below</button>
-        <button type="button" data-t="hot">STD +30°C</button>
+      <button type="button" id="setupBtn" class="setupBtn">⚙ Setup ▴</button>
+      <div class="sumline" id="sumLine"></div>
+      <div id="setupBody">
+        <label for="bow">BOW — basic operating weight (lb)</label>
+        <input id="bow" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 380000">
+        <label for="pay">Payload / cargo (lb)</label>
+        <input id="pay" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
+        <label for="fuel">Fuel (lb)</label>
+        <input id="fuel" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 200000">
+        <div class="unit">Type 380000 or 380 (under 2,000 = thousands of lb).</div>
+        <div id="pcInputs" hidden>
+          <label>Engines (performance ceiling)</label>
+          <div class="seg" id="engSeg"><button type="button" data-e="4" class="on">4 engines · A4-13</button><button type="button" data-e="3">3 engines · A4-14</button></div>
+          <label>Rate of climb (100 ft/min)</label>
+          <div class="seg" id="rocSeg"><button type="button" data-r="0">0</button><button type="button" data-r="1">1</button><button type="button" data-r="2">2</button><button type="button" data-r="3" class="on">3</button></div>
+          <div class="unit" id="rocInfo"></div>
+          <div class="unit">Performance ceiling also needs SAT and current altitude below (for the 1-1 STD ATM comparison).</div>
+        </div>
+        <label for="sat">Static air temp — SAT (°C)</label>
+        <div class="satrow"><input id="sat" type="text" autocomplete="off" placeholder="e.g. -44"><button type="button" id="satSign" class="signBtn" aria-label="Toggle minus sign">±</button></div>
+        <label for="calt">Current altitude (FL or feet)</label>
+        <input id="calt" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 330 or 33000">
+        <div class="unit">SAT + altitude give your ISA deviation, which picks the temperature curve in Auto.</div>
+        <button type="button" id="setupDone" class="setupDone">Done — hide setup</button>
       </div>
+    </div>
+    <div class="panel" style="margin-top:12px">
+      <label style="margin-top:0">Temperature</label>
+      <div class="seg" id="tempSeg"></div>
+      <div class="unit" id="tempInfo"></div>
+      <button type="button" class="stdIcon" id="stdIcon" aria-label="1-1 STD ATM table with your calculation"><span class="stdThumb" id="stdThumb"></span><span class="stdCap" id="stdCap"></span></button>
+      <div id="machWrap"><label>Mach</label>
+      <div class="seg" id="machSeg"><button type="button" data-m="77" class="on">.77 Mach</button><button type="button" data-m="79">.79 Mach</button></div></div>
       <div class="gw">
-        <small style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em">Gross weight (BOW + fuel + payload)</small>
+        <small style="color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em">Gross weight (BOW + payload + fuel)</small>
         <div class="big" id="gwOut">—</div>
       </div>
       <div class="warn" id="warn"></div>
     </div>
     <div class="res" id="res"></div>
+    <div class="panel" style="margin-top:12px">
+      <button type="button" id="whenBtn" class="whenBtn" style="margin-top:0">⏱ When can I make FL___? ▾</button>
+      <div id="whenBody" hidden>
+        <div class="card" style="margin:12px 0 10px"><small>Current Zulu</small><div class="v" id="zNow">--:--:--Z</div></div>
+        <label for="tfl">Target flight level</label>
+        <input id="tfl" type="text" inputmode="numeric" autocomplete="off" placeholder="e.g. 380">
+        <label for="burn1">Fuel burn — ONE engine (lb/hr)</label>
+        <input id="burn1" type="text" inputmode="numeric" autocomplete="off" placeholder="per engine">
+        <div class="unit">Total burn = 4 engines × your number.</div>
+        <div id="whenRes" class="res"></div>
+      </div>
+    </div>
   </div>
 
   <div>
@@ -131,29 +192,74 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
       <svg id="chart" viewBox="0 0 760 640" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif"></svg>
     </div>
     <div class="panel" style="margin-top:14px">
-      <b style="font-size:14px">Recommended gross weight for step climb altitude</b>
-      <div class="unit">0.77 Mach · STD day +25°C and below · TO 1C-5M-1CL-1 Fig P2-1</div>
+      <b style="font-size:14px" id="tblTitle">Recommended gross weight for step climb altitude</b>
+      <div class="unit" id="tblSub">0.77 Mach · STD day +25°C and below · TO 1C-5M-1CL-1 Fig P2-1</div>
       <table class="tbl" id="tbl"></table>
       <details><summary>About this chart</summary>
-        <div class="note">Solid line is built point-for-point from the checklist table (Fig P2-1), so it matches the book.
-        The +30°C dashed line was read off the A5-31 graph by eye and is approximate — treat it as a guide and use the book for anything that matters.
-        Chart altitude is pressure altitude, 2,000 ft step increments per the chart note. Not a substitute for the flight manual or the OFP.</div>
+        <div class="note" id="noteTxt"></div>
       </details>
     </div>
   </div>
 </div>
 </div>
 
+<div class="modal" id="stdModal" role="dialog" aria-label="1-1 STD ATM">
+  <div class="mbar"><button class="tab on">Fig A1-2 · US Standard Atmosphere 1976 (1-1 STD ATM)</button><button class="x" id="stdClose">Close ✕</button></div>
+  <div class="mview" id="stdView"></div>
+  <div class="mhint">The yellow row is your altitude; the box at the bottom is the calculation from your SAT. TO 1C-5M-1-1 · reference only.</div>
+</div>
 <script>
 (function(){
-  // Fig P2-1 (solid, STD +25C and below): [gross weight klb, flight level/10]
+  // ---- Step climb, Mach 0.77: Fig P2-1 table (exact, STD +25C and below): [gross weight klb, flight level]
   var TBL=[[400,450],[420,440],[445,430],[465,420],[490,410],[515,400],[540,390],[565,380],[595,370],
            [625,360],[655,350],[685,340],[725,330],[755,320],[795,310],[835,300]];
-  // +30C dashed: vertical offset below solid, kft, read from A5-31 (approximate)
-  var OFF=[[400,1.1],[480,.9],[560,.65],[640,.5],[720,.8],[800,1.2],[840,1.4]];
-  var WMIN=400,WMAX=840,AMIN=28,AMAX=45;
+  // Mach 0.77 +30C dashed curve, traced from the clean Fig A5-31: altitude (kft) every 20 klb, 400-840
+  var H77=[43.86,42.98,42.13,41.3,40.5,39.72,38.96,38.22,37.5,36.79,36.1,35.42,34.75,34.09,33.44,32.8,32.16,31.52,30.89,30.25,29.62,28.98,28.33];
+  // Mach 0.79: Fig A5-32 curves traced from the chart image, altitude (kft) every 20 klb from 400 to 840
+  var P79={
+    t10:[44.96,44.01,43.09,42.19,41.33,40.5,39.69,38.92,38.16,37.44,36.73,36.05,35.39,34.75,34.13,33.53,32.94,32.37,31.82,31.27,30.75,30.23,29.72],
+    t20:[44.53,43.67,42.85,42.03,41.25,40.46,39.69,38.92,38.16,37.44,36.73,36.05,35.39,34.75,34.13,33.53,32.94,32.37,31.82,31.27,30.75,30.23,29.72],
+    t25:[43.48,42.64,41.81,41.01,40.22,39.45,38.7,37.97,37.26,36.57,35.9,35.25,34.62,34.01,33.42,32.85,32.3,31.77,31.26,30.77,30.31,29.86,29.43],
+    t30:[42.19,41.3,40.43,39.6,38.8,38.02,37.28,36.57,35.88,35.22,34.58,33.97,33.38,32.81,32.25,31.72,31.21,30.71,30.23,29.76,29.3,28.86,28.43]};
+  // Performance ceiling (MCL, in-flight weight): Fig A4-13 (4 eng) and A4-14 (3 eng), traced from the four panels of each chart.
+  // altitude (kft) every 50 klb from 400 to 950 (curves in the book end at about 920)
+  var PC={
+    '4':{pc30:[43.77,41.77,39.84,37.97,36.17,34.43,32.76,31.15,29.6,28.12,26.7,25.35],
+         pc20:[45.23,43.26,41.37,39.56,37.81,36.15,34.56,33.04,31.6,30.23,28.94,27.72],
+         pc15:[46.12,44.07,42.11,40.25,38.47,36.78,35.18,33.67,32.25,30.91,29.67,28.52],
+         pc10:[46.81,44.68,42.66,40.75,38.94,37.24,35.64,34.16,32.78,31.5,30.34,29.27]},
+    '3':{pc30:[38.93,36.6,34.27,31.95,29.64,27.34,25.05,22.77,20.5,18.24,15.98,13.74],
+         pc20:[40.23,38.29,36.31,34.3,32.25,30.16,28.04,25.87,23.67,21.44,19.16,16.85],
+         pc15:[40.29,38.54,36.74,34.9,33.01,31.08,29.09,27.07,24.99,22.87,20.7,18.49],
+         pc10:[40.42,38.6,36.79,35.0,33.21,31.44,29.67,27.91,26.16,24.43,22.7,20.98]}};
+  function toPts(a,st){return a.map(function(v,i){return [400+st*i,v];});}
+  var A79={},A77H=toPts(H77,20),APC={'4':{},'3':{}};
+  Object.keys(P79).forEach(function(k){A79[k]=toPts(P79[k],20);});
+  ['4','3'].forEach(function(e){Object.keys(PC[e]).forEach(function(k){APC[e][k]=toPts(PC[e][k],50);});});
 
-  function lerp(pts,x){ // pts sorted by x asc
+  // ---- US Standard Atmosphere 1976 (Fig A1-2): temperature deg C at pressure altitude, every 1,000 ft from -1,000 ft
+  var STD_C=[16.981,15.000,13.019,11.038,9.056,7.075,5.094,3.113,1.132,-0.850,-2.831,-4.812,-6.793,-8.774,-10.756,-12.737,-14.718,-16.699,-18.680,-20.662,-22.643,-24.624,-26.605,-28.586,-30.568,-32.549,-34.530,-36.511,-38.492,-40.474,-42.455,-44.436,-46.417,-48.398,-50.380,-52.361,-54.342,-56.323];
+  function stdTemp(ft){ // table above is -1,000..36,000 ft; -56.5 from 37,000 to 50,000 ft
+    var k=ft/1000;
+    if(k>=37)return -56.5;
+    if(k<=-1)return STD_C[0]-(k+1)*1.981;
+    var i=Math.floor(k+1),f=(k+1)-i;
+    if(i>=STD_C.length-1)return STD_C[STD_C.length-1]+f*(-56.5-STD_C[STD_C.length-1]);
+    return STD_C[i]+(STD_C[i+1]-STD_C[i])*f;
+  }
+
+  // Rate-of-climb fans (right side of Fig A4-13 / A4-14): each line = altitude (kft) at ROC 3,2,1,0 (x100 ft/min), traced per temperature panel
+  var FAN={"4": {"pc30": [[41.97, 42.67, 43.27, 43.78], [37.99, 38.65, 39.2, 39.64], [34.0, 34.69, 35.27, 35.73], [29.99, 30.83, 31.53, 32.09], [25.96, 27.17, 28.03, 28.51]], "pc20": [[43.94, 44.42, 44.83, 45.19], [39.91, 40.36, 40.76, 41.11], [35.92, 36.38, 36.76, 37.05], [31.93, 32.4, 32.81, 33.14], [27.92, 28.45, 28.97, 29.47]], "pc15": [[43.96, 44.34, 44.67, 44.93], [39.98, 40.33, 40.61, 40.84], [35.98, 36.3, 36.59, 36.85], [31.97, 32.36, 32.7, 32.98], [27.93, 28.51, 28.94, 29.22]], "pc10": [[46.02, 46.24, 46.52, 46.86], [42.0, 42.27, 42.56, 42.85], [37.98, 38.29, 38.59, 38.87], [33.98, 34.3, 34.6, 34.88], [29.99, 30.31, 30.62, 30.91], [25.95, 26.32, 26.64, 26.93]]}, "3": {"pc30": [[37.92, 38.82, 39.63, 40.37], [33.93, 35.01, 35.93, 36.73], [29.96, 31.19, 32.24, 33.16], [26.03, 27.36, 28.55, 29.63], [22.02, 23.49, 24.87, 26.17], [18.0, 19.64, 21.18, 22.64], [14.02, 15.78, 17.5, 19.21]], "pc20": [[41.98, 42.6, 43.31, 44.11], [37.92, 38.77, 39.54, 40.25], [33.91, 34.96, 35.8, 36.44], [29.92, 31.12, 32.11, 32.92], [26.0, 27.3, 28.45, 29.48], [21.97, 23.45, 24.85, 26.21], [17.93, 19.62, 21.25, 22.85]], "pc15": [[39.88, 40.64, 41.4, 42.18], [35.88, 36.77, 37.52, 38.16], [31.87, 32.91, 33.71, 34.3], [27.9, 29.09, 30.06, 30.82], [23.96, 25.32, 26.52, 27.61], [19.92, 21.57, 23.13, 24.63]], "pc10": [[39.96, 40.88, 41.68, 42.38], [35.96, 36.81, 37.53, 38.15], [32.01, 32.87, 33.6, 34.22], [27.99, 29.06, 29.91, 30.58], [24.06, 25.38, 26.48, 27.41], [20.03, 21.8, 23.29, 24.53]]}};
+  var FANX={'4':[1110,1193,1276,1358],'3':[1102,1185,1267,1350]};
+  var roc=3;
+  function rocAlt(h,t,r){ // altitude at rate of climb r (0..3) given the chart altitude h at ROC 3 (entry altitude), interpolated between the fan lines
+    var ls=FAN[eng][t].slice().sort(function(p,q){return p[0]-q[0];}),i=3-r,n=ls.length,j=0;
+    while(j<n-2&&h>ls[j+1][0])j++;
+    var a=ls[j],b=ls[j+1],f=(h-a[0])/(b[0]-a[0]);
+    return a[i]+(b[i]-a[i])*f;
+  }
+  var WMIN=400,WMAX=840,AMIN=28,AMAX=45;
+  function lerp(pts,x){
     if(x<=pts[0][0])return pts[0][1];
     for(var i=1;i<pts.length;i++){
       if(x<=pts[i][0]){var a=pts[i-1],b=pts[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}
@@ -161,162 +267,464 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
     var n=pts.length,a=pts[n-2],b=pts[n-1];return b[1]+(b[1]-a[1])*(x-b[0])/(b[0]-a[0]);
   }
   var SOL=TBL.map(function(p){return [p[0],p[1]/10];});
-  function altStd(w){return lerp(SOL,w);}
-  function altHot(w){return altStd(w)-lerp(OFF,w);}
-  function alt(w,t){return t==='hot'?altHot(w):altStd(w);}
-  function gwFor(fl,t){ // weight (klb) at which curve reaches fl/10 kft
+  var solF=(function(){ // smooth monotone curve through the table points (hits every book value exactly)
+    var n=SOL.length,x=SOL.map(function(p){return p[0];}),y=SOL.map(function(p){return p[1];}),h=[],d=[],m=[],i;
+    for(i=0;i<n-1;i++){h[i]=x[i+1]-x[i];d[i]=(y[i+1]-y[i])/h[i];}
+    m[0]=d[0];m[n-1]=d[n-2];
+    for(i=1;i<n-1;i++){m[i]=(d[i-1]*d[i]<=0)?0:(3*(h[i-1]+h[i]))/((2*h[i]+h[i-1])/d[i-1]+(h[i]+2*h[i-1])/d[i]);}
+    return function(w){
+      if(w<=x[0])return y[0]+d[0]*(w-x[0]);
+      if(w>=x[n-1])return y[n-1]+d[n-2]*(w-x[n-1]);
+      for(i=1;i<n;i++)if(w<=x[i])break;
+      var k=i-1,t=(w-x[k])/h[k],t2=t*t,t3=t2*t;
+      return (2*t3-3*t2+1)*y[k]+(t3-2*t2+t)*h[k]*m[k]+(-2*t3+3*t2)*y[k+1]+(t3-t2)*h[k]*m[k+1];
+    };
+  })();
+
+  function pcModel(e,fig,xtra){
+    return {kind:'pc',amin:e==='4'?26:14,amax:e==='4'?48:42,wmax:920,xstep:50,ystep:2,yminor:1,fmin:e==='4'?260:140,fmax:e==='4'?480:420,
+      mach:'MCL',fig:fig,eng:e,
+      temps:[['pc10','STD−30 to STD+10'],['pc15','STD+15'],['pc20','STD+20'],['pc30','STD+30']],
+      alt:function(w,t){return lerp(APC[e][t],w);},
+      curves:[['pc30',0,'STD+30°C',730,-9],['pc20',0,'STD+20°C',640,-9],['pc15',0,'STD+15°C',550,-9],['pc10',0,'STD−30°C to STD+10°C',430,-9]],
+      note:'Performance ceiling shows your Fig '+fig+' chart itself; the red box marks the panel for the selected temperature line and the cursor is placed on it (the lines were traced from the chart to read the numbers). Curves run 400–920k lb. The line is picked from your ISA deviation: SAT minus the US Standard Atmosphere 1976 temperature (Fig A1-2) at your altitude, rounded up to the next warmer printed line. Traced to within about 0.2 kft.'};
+  }
+  var MODELS={
+    '77':{kind:'sc',amin:28,amax:45,wmax:840,xstep:40,ystep:1,yminor:.5,fmin:300,fmax:450,mach:'0.77',fig:'A5-31',
+      temps:[['std','+25°C & below'],['hot','+30°C']],
+      devs:[[25,'std'],[30,'hot']],
+      alt:function(w,t){return t==='hot'?lerp(A77H,w):solF(w);},
+      curves:[['std',0,'STD DAY +25°C & BELOW',470,-12],['hot',1,'STD DAY +30°C',520,20]],
+      note:'At +25°C and below the solid line is built point-for-point from the checklist table (Fig P2-1), so it matches the book. The +30°C dashed line was traced from the clean Fig A5-31. Between the two curves the page interpolates by ISA deviation.'},
+    '79':{kind:'sc',amin:28,amax:46,wmax:840,xstep:40,ystep:1,yminor:.5,fmin:300,fmax:450,mach:'0.79',fig:'A5-32',
+      temps:[['t10','+10°C & below'],['t20','+20°C'],['t25','+25°C'],['t30','+30°C']],
+      devs:[[10,'t10'],[20,'t20'],[25,'t25'],[30,'t30']],
+      alt:function(w,t){return lerp(A79[t],w);},
+      curves:[['t10',0,'STD DAY +10°C & BELOW',450,-12],['t20',1,'STD DAY +20°C',580,-12],['t25',1,'STD DAY +25°C',500,20],['t30',1,'STD DAY +30°C',560,20]],
+      note:'Mach 0.79 has no weight table in the checklist, so all four curves were traced from Fig A5-32 (within about 0.1 kft of the drawn lines). The +20°C curve sits on the +10°C curve above roughly 500k lb, as in the book. Between curves the page interpolates by ISA deviation.'},
+    'pc4':pcModel('4','A4-13'),
+    'pc3':pcModel('3','A4-14')
+  };
+  var mode='sc',mach='77',eng='4',M=MODELS['77'];
+  var tempSC='auto',pcPick=null,calcTag=null,temp='auto';
+  var dev={val:25,valid:false,sat:null,altFt:null,std:null};
+  function modelKey(){return mode==='sc'?mach:'pc'+eng;}
+
+  function altDev(w,d){
+    var D=M.devs;
+    if(d<=D[0][0])return M.alt(w,D[0][1]);
+    for(var i=1;i<D.length;i++){
+      if(d<=D[i][0]){var f=(d-D[i-1][0])/(D[i][0]-D[i-1][0]);var a0=M.alt(w,D[i-1][1]),a1=M.alt(w,D[i][1]);return a0+(a1-a0)*f;}
+    }
+    return M.alt(w,D[D.length-1][1]);
+  }
+  function baseAlt(w,t){return t==='auto'?altDev(w,dev.val):M.alt(w,t);}
+  function alt(w,t){var a=baseAlt(w,t);return (M.kind==='pc'&&roc!==3)?rocAlt(a,t,roc):a;}
+  function gwFor(fl,t){ // weight (klb) at which the curve reaches fl/10 kft (null if above the curve at 400k)
     var target=fl/10,lo=WMIN-40,hi=WMAX+40;
-    if(alt(lo,t)<target)return null;
+    if(alt(lo,t)<target-1e-9)return null;
     for(var i=0;i<50;i++){var m=(lo+hi)/2;if(alt(m,t)>=target)lo=m;else hi=m;}
     return lo;
   }
+  function flRule(aKft){return Math.round(aKft)*10;} // step climb: within 500 ft of the next level -> that level
+  function calcKey(d){return d<=10?'pc10':d<=15?'pc15':d<=20?'pc20':'pc30';}
+  var TAG='1-1 STD ATM calculated';
 
-  // chart geometry
+  // ---- chart geometry
   var L=64,R=690,T=60,B=560;
-  function X(w){return L+(w-WMIN)/(WMAX-WMIN)*(R-L);}
+  var XM=840,S=1;
+  // Performance ceiling: the provided A4-13 / A4-14 chart image is shown and the cursor is drawn on the panel for the selected temperature line.
+  // Panel pixel boxes are in the cropped chart JPG: x0 = 400k lb, x1 = 950k lb, y0 = altitude aT (top), y1 = altitude aB (bottom)
+  var PIMG={'4':'charts/A4-13-perf-ceiling-4eng.jpg','3':'charts/A4-14-perf-ceiling-3eng.jpg'};
+  var PCAL={'4':{x0:136,x1:1044,p:{pc30:[419,671,46,26],pc20:[708,960,48,28],pc15:[998,1250,48,28],pc10:[1288,1590,50,26]}},
+            '3':{x0:127,x1:1034,p:{pc30:[422,714,42,14],pc20:[745,1036,46,18],pc15:[1067,1317,44,20],pc10:[1349,1599,44,20]}}};
+  function setGeom(){
+    if(M.kind==='pc'){
+      var c=PCAL[M.eng],p=c.p[temp]||c.p.pc10;
+      L=c.x0;R=c.x1;T=p[0];B=p[1];AMAX=p[2];AMIN=p[3];XM=950;S=2.4;
+      svg.setAttribute('viewBox','0 0 1556 1997');
+    }else{L=64;R=690;T=60;B=560;AMIN=M.amin;AMAX=M.amax;XM=WMAX;S=1;svg.setAttribute('viewBox','0 0 760 640');}
+  }
+  function X(w){return L+(w-WMIN)/(XM-WMIN)*(R-L);}
   function Y(a){return T+(AMAX-a)/(AMAX-AMIN)*(B-T);}
   var NS='http://www.w3.org/2000/svg';
-  var svg=document.getElementById('chart');
+  var svg=document.getElementById('chart'),cur;
   function el(tag,attrs,txt){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;return e;}
   function add(e,p){(p||svg).appendChild(e);return e;}
 
   function drawBase(){
+    while(svg.firstChild)svg.removeChild(svg.firstChild);
+    setGeom();
+    if(M.kind==='pc'){
+      add(el('image',{href:PIMG[M.eng],x:0,y:0,width:1556,height:1997}));
+      add(el('rect',{x:L-4,y:T-4,width:R-L+8,height:B-T+8,fill:'none',stroke:'#d1352c','stroke-width':4,'stroke-dasharray':'14 8'}));
+      cur=add(el('g',{id:'cur'}));return;
+    }
     add(el('rect',{x:L-1,y:T-1,width:R-L+2,height:B-T+2,fill:'#f7f5ea',stroke:'#222','stroke-width':2}));
-    var g=add(el('g',{}));
-    var w,a;
-    for(w=WMIN;w<=WMAX;w+=10){
-      var major=(w-WMIN)%40===0;
+    var g=add(el('g',{})),w,a,pc=(M.kind==='pc');
+    for(w=WMIN;w<=WMAX+1e-9;w+=10){
+      var major=(w-WMIN)%M.xstep===0;
       add(el('line',{x1:X(w),y1:T,x2:X(w),y2:B,stroke:major?'#444':'#b7c4a0','stroke-width':major?1.2:.7}),g);
     }
-    for(a=AMIN;a<=AMAX;a+=.5){
-      var maj=Math.abs(a-Math.round(a))<1e-9;
+    for(a=AMIN;a<=AMAX+1e-9;a+=M.yminor){
+      var maj=Math.abs(a/M.ystep-Math.round(a/M.ystep))<1e-9;
       add(el('line',{x1:L,y1:Y(a),x2:R,y2:Y(a),stroke:maj?'#444':'#b7c4a0','stroke-width':maj?1.2:.6}),g);
     }
-    for(w=WMIN;w<=WMAX;w+=40)add(el('text',{x:X(w),y:B+20,'text-anchor':'middle','font-size':14,fill:'#111'},w));
-    for(a=AMIN;a<=AMAX;a++)add(el('text',{x:R+8,y:Y(a)+5,'font-size':14,fill:'#111'},a));
+    for(w=WMIN;w<=WMAX+1e-9;w+=M.xstep)add(el('text',{x:X(w),y:B+20,'text-anchor':'middle','font-size':14,fill:'#111'},w));
+    for(a=AMIN;a<=AMAX+1e-9;a+=M.ystep)add(el('text',{x:R+8,y:Y(a)+5,'font-size':14,fill:'#111'},a));
     add(el('text',{x:(L+R)/2,y:B+46,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#111'},'GROSS WEIGHT - 1,000 POUNDS'));
-    add(el('text',{transform:'translate('+(R+46)+','+((T+B)/2)+') rotate(90)','text-anchor':'middle','font-size':15,'font-weight':700,fill:'#111'},'STEP CLIMB PRESSURE ALTITUDE - 1,000 FEET'));
-    // title block
-    add(el('text',{x:L,y:20,'font-size':12,fill:'#222'},'MODEL: C-5M · CF6-80C2L1F ENGINES · DATA BASIS: FLIGHT TEST · SEPT 2009'));
-    add(el('text',{x:L,y:42,'font-size':20,'font-weight':800,fill:'#111'},'STEP CLIMB ALTITUDE'));
-    add(el('text',{x:R,y:42,'text-anchor':'end','font-size':14,'font-weight':700,fill:'#111'},'4 ENGINES   MACH 0.77'));
-    // curves
-    var sp=[],hp=[],i;
-    for(w=WMIN;w<=WMAX;w+=5){sp.push(X(w)+','+Y(altStd(w)));hp.push(X(w)+','+Y(altHot(w)));}
-    add(el('polyline',{points:sp.join(' '),fill:'none',stroke:'#111','stroke-width':3,'stroke-linejoin':'round'}));
-    add(el('polyline',{points:hp.join(' '),fill:'none',stroke:'#111','stroke-width':2.6,'stroke-dasharray':'9 6'}));
-    TBL.forEach(function(p){add(el('circle',{cx:X(p[0]),cy:Y(p[1]/10),r:2.6,fill:'#111'}));});
-    function lab(w,t,txt,dy){
-      var x=X(w),y=Y(alt(w,t))+dy;
-      add(el('text',{x:x,y:y,'font-size':12,'font-weight':700,fill:'#111',
-        transform:'rotate(40 '+x+' '+y+')'},txt));
+    add(el('text',{transform:'translate('+(R+46)+','+((T+B)/2)+') rotate(90)','text-anchor':'middle','font-size':14,'font-weight':700,fill:'#111'},pc?'PERFORMANCE CEILING PRESSURE ALTITUDE - 1,000 FEET':'STEP CLIMB PRESSURE ALTITUDE - 1,000 FEET'));
+    add(el('text',{x:L,y:20,'font-size':12,fill:'#222'},'MODEL: C-5M · CF6-80C2L1F ENGINES · DATA BASIS: FLIGHT TEST · '+(pc?'JUNE 2009':'SEPT 2009')+' · FIG '+M.fig));
+    add(el('text',{x:L,y:42,'font-size':20,'font-weight':800,fill:'#111'},pc?'PERFORMANCE CEILING':'STEP CLIMB ALTITUDE'));
+    add(el('text',{x:R,y:42,'text-anchor':'end','font-size':14,'font-weight':700,fill:'#111'},pc?(M.eng+' ENGINES   MCL   IN-FLIGHT WEIGHT'):('4 ENGINES   MACH '+M.mach)));
+    M.curves.forEach(function(c){
+      var pts=[];for(w=WMIN;w<=WMAX+1e-9;w+=5)pts.push(X(w)+','+Y(M.alt(w,c[0])));
+      var o;
+      if(pc){var sel=(c[0]===temp);
+        o={points:pts.join(' '),fill:'none',stroke:sel?'#111':'#7d7d7d','stroke-width':sel?3.4:1.7,'stroke-linejoin':'round'};
+        if(!sel)o['stroke-dasharray']='7 5';}
+      else{o={points:pts.join(' '),fill:'none',stroke:'#111','stroke-width':c[1]?2.6:3,'stroke-linejoin':'round'};
+        if(c[1])o['stroke-dasharray']='9 6';}
+      add(el('polyline',o));
+    });
+    M.curves.forEach(function(c){
+      var w0=c[3],x=X(w0),y=Y(M.alt(w0,c[0]))+c[4];
+      var ang=Math.atan2(Y(M.alt(w0+20,c[0]))-Y(M.alt(w0-20,c[0])),X(w0+20)-X(w0-20))*180/Math.PI;
+      add(el('text',{x:x,y:y,'font-size':12,'font-weight':700,fill:(pc&&c[0]!==temp)?'#555':'#111',transform:'rotate('+ang.toFixed(1)+' '+x+' '+y+')'},c[2]));
+    });
+    if(!pc&&temp==='auto'){ // interpolated curve for your ISA deviation (between printed curves)
+      var D=M.devs,between=dev.val>D[0][0]&&dev.val<D[D.length-1][0]&&!D.some(function(d){return Math.abs(d[0]-dev.val)<1e-6;});
+      if(between){var ip=[];for(w=WMIN;w<=WMAX;w+=5)ip.push(X(w)+','+Y(altDev(w,dev.val)));
+        add(el('polyline',{points:ip.join(' '),fill:'none',stroke:'#d1352c','stroke-width':1.8,'stroke-dasharray':'2 4'}));}
     }
-    lab(470,'std','STD DAY +25°C & BELOW',-12);
-    lab(520,'hot','STD DAY +30°C',20);
-    // cursor group
-    svg._cur=add(el('g',{id:'cur'}));
+    cur=add(el('g',{id:'cur'}));
   }
-  drawBase();
+  function levelOf(aKft){return M.kind==='pc'?Math.floor(aKft*10+1e-6):flRule(aKft);}
 
-  var cur=svg._cur;
   function drawCursor(gw,t){
     while(cur.firstChild)cur.removeChild(cur.firstChild);
     if(gw==null)return;
-    var wc=Math.min(Math.max(gw,WMIN),WMAX);
-    var a=Math.min(Math.max(alt(wc,t),AMIN),AMAX);
-    var x=X(wc),y=Y(a);
-    add(el('line',{x1:x,y1:B,x2:x,y2:y,stroke:'#d1352c','stroke-width':2.4}),cur);
-    add(el('line',{x1:x,y1:y,x2:R,y2:y,stroke:'#d1352c','stroke-width':2.4}),cur);
-    add(el('circle',{cx:x,cy:y,r:7,fill:'none',stroke:'#d1352c','stroke-width':3}),cur);
-    add(el('circle',{cx:x,cy:y,r:2.5,fill:'#d1352c'}),cur);
-    var lx=Math.min(Math.max(x,L+40),R-40);
-    add(el('rect',{x:lx-46,y:B-30,width:92,height:22,rx:4,fill:'#d1352c'}),cur);
-    add(el('text',{x:lx,y:B-14,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#fff'},Math.round(gw)+'k lb'),cur);
-    var ly=Math.min(Math.max(y,T+20),B-8);
-    add(el('rect',{x:R-76,y:ly-24,width:70,height:20,rx:4,fill:'#d1352c'}),cur);
-    add(el('text',{x:R-41,y:ly-9,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#fff'},'FL'+Math.floor(a*10+1e-6)),cur);
+    var wc=Math.min(Math.max(gw,WMIN),WMAX),pc=(M.kind==='pc');
+    var a0=Math.min(Math.max(baseAlt(wc,t),AMIN),AMAX),a=Math.min(Math.max(alt(wc,t),AMIN),AMAX);
+    var x=X(wc),y=Y(a0),RED='#d1352c';
+    add(el('line',{x1:x,y1:B,x2:x,y2:y,stroke:RED,'stroke-width':2.4*S}),cur);
+    var ex=R,ey=y;
+    if(pc){
+      var fx=FANX[M.eng];
+      add(el('line',{x1:x,y1:y,x2:fx[0],y2:y,stroke:RED,'stroke-width':2.4*S}),cur);
+      ex=fx[3-roc];ey=Y(a);
+      if(roc!==3){
+        var pts=[];for(var r=3;r>=roc;r--)pts.push(fx[3-r]+','+Y(Math.min(Math.max(rocAlt(baseAlt(wc,t),t,r),AMIN),AMAX)));
+        add(el('polyline',{points:pts.join(' '),fill:'none',stroke:RED,'stroke-width':2.4*S}),cur);
+      }
+    }else add(el('line',{x1:x,y1:y,x2:R,y2:y,stroke:RED,'stroke-width':2.4*S}),cur);
+    add(el('circle',{cx:x,cy:y,r:7*S,fill:'none',stroke:RED,'stroke-width':3*S}),cur);
+    add(el('circle',{cx:x,cy:y,r:2.5*S,fill:RED}),cur);
+    if(pc){add(el('circle',{cx:ex,cy:ey,r:6*S,fill:'none',stroke:RED,'stroke-width':3*S}),cur);add(el('circle',{cx:ex,cy:ey,r:2.2*S,fill:RED}),cur);}
+    var lx=Math.min(Math.max(x,L+40*S),R-40*S);
+    add(el('rect',{x:lx-46*S,y:B-30*S,width:92*S,height:22*S,rx:4*S,fill:RED}),cur);
+    add(el('text',{x:lx,y:B-14*S,'text-anchor':'middle','font-size':13*S,'font-weight':700,fill:'#fff'},Math.round(gw)+'k lb'),cur);
+    var tx=pc?Math.min(ex,1558-40*S):R-41*S,ty=pc?Math.min(Math.max(ey-8*S,T+24*S),B-8*S):Math.min(Math.max(y,T+20*S),B-8*S)-9*S;
+    add(el('rect',{x:tx-35*S,y:ty-15*S,width:70*S,height:20*S,rx:4*S,fill:RED}),cur);
+    add(el('text',{x:tx,y:ty,'text-anchor':'middle','font-size':13*S,'font-weight':700,fill:'#fff'},'FL'+levelOf(a)),cur);
   }
 
-  // table
-  var tbl=document.getElementById('tbl');
-  function buildTable(hitFL){
-    var h='<tr><th>Level</th><th>Max GW (lb)</th></tr>';
-    TBL.slice().sort(function(a,b){return a[1]-b[1];}).forEach(function(p){
-      h+='<tr'+(p[1]===hitFL?' class="hit"':'')+'><td>FL '+p[1]+'</td><td>'+(p[0]*1000).toLocaleString('en-US')+'</td></tr>';
-    });
-    tbl.innerHTML=h;
-  }
+  // ---- elements
+  var $=function(i){return document.getElementById(i);};
+  var bow=$('bow'),fuel=$('fuel'),pay=$('pay'),sat=$('sat'),calt=$('calt');
+  var gwOut=$('gwOut'),warn=$('warn'),res=$('res');
+  var tfl=$('tfl'),burn1=$('burn1'),whenBtn=$('whenBtn'),whenBody=$('whenBody'),whenRes=$('whenRes');
+  var tempSeg=$('tempSeg'),machSeg=$('machSeg'),engSeg=$('engSeg'),modeSeg=$('modeSeg'),tempInfo=$('tempInfo');
+  var setupBtn=$('setupBtn'),setupBody=$('setupBody'),sumLine=$('sumLine');
+  var tbl=$('tbl'),tblTitle=$('tblTitle'),tblSub=$('tblSub');
+  var asked=false,setupOpen=true;
 
-  // inputs
-  var bow=document.getElementById('bow'),fuel=document.getElementById('fuel'),pay=document.getElementById('pay');
-  var gwOut=document.getElementById('gwOut'),warn=document.getElementById('warn'),res=document.getElementById('res');
-  var temp='std';
   function num(inp){
     var s=inp.value.replace(/[^0-9.]/g,'');if(!s)return null;
     var v=parseFloat(s);if(isNaN(v))return null;
     return v<2000?v*1000:v;
   }
+  function numSigned(inp){
+    var s=inp.value.replace(/\u2212|\u2013|\u2014/g,'-').replace(/[^0-9.\-]/g,'');
+    if(!s||s==='-'||s==='.')return null;var v=parseFloat(s);return isNaN(v)?null:v;
+  }
+  function altFeet(inp){var d=inp.value.replace(/[^0-9]/g,'');if(!d)return null;var n=parseInt(d,10);return n<1000?n*100:n;}
   function fmt(n){return Math.round(n).toLocaleString('en-US');}
+  function sg(n){return (n>=0?'+':'−')+Math.abs(Math.round(n));}
+  function labelOf(k){var r=k;M.temps.forEach(function(t){if(t[0]===k)r=t[1];});return r;}
 
-  function update(){
-    try{localStorage.setItem('heyEngineer.v1',JSON.stringify({b:bow.value,f:fuel.value,p:pay.value,t:temp}));}catch(e){}
-    var b=num(bow),f=num(fuel),p=num(pay)||0;
-    warn.textContent='';
-    if(b==null||f==null){
-      gwOut.textContent='—';res.innerHTML='';drawCursor(null);buildTable(null);
-      warn.textContent='Enter BOW and fuel to plot.';return;
+  function bracketLabel(){
+    var D=M.devs,v=dev.val,lab=function(k){return labelOf(k);};
+    if(v<=D[0][0])return lab(D[0][1])+' curve';
+    for(var i=1;i<D.length;i++){
+      if(Math.abs(v-D[i][0])<1e-6)return lab(D[i][1])+' curve';
+      if(v<D[i][0])return 'between the '+lab(D[i-1][1]).replace(' & below','')+' and '+lab(D[i][1])+' curves';
     }
-    var gw=b+f+p,k=gw/1000;
-    gwOut.textContent=fmt(gw)+' lb';
-    var a=alt(Math.min(Math.max(k,WMIN),WMAX),temp);
-    drawCursor(k,temp);
-    // highest whole FL (1,000 ft) the weight supports
-    var fl=null,flGW=null;
-    for(var L2=450;L2>=300;L2-=10){var g2=gwFor(L2,temp);if(g2!=null&&k<=g2+1e-9){fl=L2;flGW=g2;break;}}
-    buildTable(temp==='std'?fl:null);
-    if(k>WMAX)warn.textContent='Gross weight is off the chart (over 840,000 lb).';
-    if(k>(gwFor(300,temp)||0))warn.textContent='Heavier than the FL300 limit — below the chart\'s step climb range.';
-    if(k<WMIN)warn.textContent='Below 400,000 lb — chart tops out at FL450.';
-    var html='';
-    html+='<div class="card"><small>Step climb altitude (chart)</small><div class="v alt">'+(a*1000).toLocaleString('en-US',{maximumFractionDigits:0})+' ft</div>'+
-          '<div class="n">FL'+(a*10).toFixed(0)+' interpolated at '+fmt(gw)+' lb</div></div>';
-    if(fl!=null){
-      html+='<div class="card"><small>Highest flight level you can step to</small><div class="v alt">FL'+fl+'</div>'+
-            '<div class="n">Good up to '+fmt(flGW*1000)+' lb · margin '+fmt(Math.max(0,(flGW-k)*1000))+' lb</div></div>';
-      if(fl<450){
-        var nx=fl+10,ng=gwFor(nx,temp);
-        html+='<div class="card"><small>Burn to reach FL'+nx+'</small><div class="v">'+fmt(Math.max(0,(k-ng)*1000))+' lb</div>'+
-              '<div class="n">Needs GW ≤ '+fmt(ng*1000)+' lb'+(fl+20<=450?' · FL'+(fl+20)+' at ≤ '+fmt(gwFor(fl+20,temp)*1000)+' lb':'')+'</div></div>';
-      }else{
-        html+='<div class="card"><small>Next level</small><div class="v">—</div><div class="n">FL450 is the top of the chart.</div></div>';
-      }
+    return lab(D[D.length-1][1])+' curve';
+  }
+  function computeDev(){
+    var s=numSigned(sat),af=altFeet(calt);
+    dev.sat=s;dev.altFt=af;dev.std=null;
+    if(s!=null&&af!=null){dev.std=stdTemp(af);dev.val=s-dev.std;dev.valid=true;}
+    else{dev.val=25;dev.valid=false;}
+  }
+  function resolveTemp(){
+    if(mode==='pc'){calcTag=dev.valid?calcKey(dev.val):null;temp=pcPick||calcTag||'pc10';}
+    else{calcTag=null;temp=tempSC;}
+  }
+  function renderTempInfo(){
+    var h='',cls='';
+    if(dev.valid){
+      var d=dev.val;
+      h='SAT '+Math.round(dev.sat)+'°C at FL'+Math.round(dev.altFt/100)+'; 1-1 STD ATM = '+dev.std.toFixed(1)+'°C → ISA '+sg(d)+'°C';
+      if(mode==='pc'){
+        h+=' → '+labelOf(calcTag)+' line'+(pcPick?' (you picked '+labelOf(pcPick)+')':'');
+        if(d>30.5){h+=' — warmer than the +30 line, using +30';cls='amber';}
+      }else if(temp==='auto'){
+        var top=M.devs[M.devs.length-1][0];
+        h+=' → '+bracketLabel();if(d>top+0.5){h+=' (warmer than the chart goes — using the +'+top+'°C curve)';cls='amber';}
+      }else h+=' · manual curve (tap Auto to follow SAT)';
+    }else if(mode==='pc'){h='Enter SAT + current altitude in Setup to calculate the line. Using STD−30 to STD+10 until then.';cls='amber';}
+    else if(temp==='auto'){h='Auto needs SAT + current altitude (Setup). Using the +25°C curve until then.';cls='amber';}
+    else h='Manual curve. Auto follows SAT + altitude from Setup.';
+    tempInfo.textContent=h;tempInfo.className='unit'+(cls?' '+cls:'');renderStdIcon();
+  }
+  // ---- 1-1 STD ATM picture with the calculation drawn on it
+  var STDIMG='charts/A1-2-us-standard-atmosphere.jpg';
+  var STDROWS=[550.5, 574.5, 599.0, 622.5, 646.5, 670.5, 693.0, 720.0, 743.5, 768.0, 792.0, 814.0, 841.0, 865.0, 889.0, 913.0, 935.0, 962.0, 986.0, 1010.0, 1034.0, 1056.0, 1083.0, 1107.0, 1131.0, 1155.0, 1177.0, 1204.0, 1228.0, 1252.0, 1276.0, 1298.0, 1325.0, 1349.0, 1373.0, 1397.0, 1419.0, 1446.5, 1470.5, 1494.5, 1518.0, 1540.5, 1567.5, 1591.5, 1615.5, 1639.5, 1661.5, 1688.5, 1712.5, 1736.5, 1760.5, 1782.5]; // y of each 1,000 ft row (-1,000 .. 50,000 ft) in the 1640x2360 picture
+  function stdY(ft){var k=Math.min(Math.max(ft/1000+1,0),STDROWS.length-1),i=Math.min(Math.floor(k),STDROWS.length-2),f=k-i;return STDROWS[i]+(STDROWS[i+1]-STDROWS[i])*f;}
+  function calcLines(){
+    if(!dev.valid)return null;
+    var r=function(v){return (v<0?'\u2212':'')+Math.abs(v).toFixed(1);};
+    var l3=(mode==='pc')?('\u2192 '+labelOf(calcTag)+' line'):('\u2192 '+(temp==='auto'?bracketLabel():labelOf(temp)));
+    return ['FL'+Math.round(dev.altFt/100)+' ('+fmt(dev.altFt)+' ft) \u2192 STD ATM '+r(dev.std)+'\u00B0C',
+            'SAT '+r(dev.sat)+'\u00B0C \u2212 ('+r(dev.std)+'\u00B0C) = '+sg(dev.val)+'\u00B0C  (ISA '+sg(dev.val)+')',l3];
+  }
+  function stdSvg(){
+    var h='<svg viewBox="0 0 1640 2360" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica,Arial,sans-serif"><image href="'+STDIMG+'" x="0" y="0" width="1640" height="2360"/>';
+    var L3=calcLines();
+    if(L3){
+      var y=stdY(dev.altFt);
+      h+='<rect x="150" y="'+(y-14)+'" width="1325" height="28" fill="rgba(255,216,0,.45)" stroke="#d1352c" stroke-width="4"/>';
+      h+='<rect x="617" y="'+(y-18)+'" width="108" height="36" fill="none" stroke="#d1352c" stroke-width="6"/>';
+      h+='<rect x="120" y="1998" width="1400" height="138" rx="14" fill="#0d3b55" stroke="#ffd84d" stroke-width="5"/>';
+      L3.forEach(function(t,i){h+='<text x="150" y="'+(2045+i*40)+'" font-size="34" font-weight="700" fill="'+(i===2?'#ffd84d':'#fff')+'">'+t+'</text>';});
     }
-    res.innerHTML=html;
+    return h+'</svg>';
+  }
+  function renderStdIcon(){
+    var L3=calcLines();
+    $('stdThumb').innerHTML=stdSvg();
+    $('stdCap').innerHTML=L3?('<b>1-1 STD ATM</b><br>'+L3[0]+'<br>'+L3[1]+'<br>'+L3[2]+'<br><i>Tap to enlarge</i>'):'<b>1-1 STD ATM</b><br>Enter SAT + current altitude in Setup to see the calculation on the chart.<br><i>Tap to view the table</i>';
+  }
+  function curveLabel(){
+    if(mode==='pc')return labelOf(temp)+' line'+((calcTag===temp&&!pcPick)?' (1-1 STD ATM)':'');
+    if(temp==='auto')return dev.valid?('ISA '+sg(dev.val)+' (auto)'):'+25°C curve (no SAT yet)';
+    return labelOf(temp);
+  }
+  function exactTable(){return M.kind==='sc'&&mach==='77'&&(temp==='std'||(temp==='auto'&&dev.val<=25));}
+
+  function buildTable(hitFL){
+    var rows=[],exact=exactTable(),f,g;
+    if(exact){TBL.slice().sort(function(a,b){return a[1]-b[1];}).forEach(function(p){rows.push([p[1],p[0]*1000]);});
+      tblTitle.textContent='Recommended gross weight for step climb altitude';
+      tblSub.textContent='0.77 Mach · STD day +25°C and below · TO 1C-5M-1CL-1 Fig P2-1';}
+    else{
+      for(f=M.fmin;f<=M.fmax;f+=10){g=gwFor(f,temp);if(g==null&&M.kind==='pc')continue;rows.push([f,g==null?null:(g>=WMAX-0.01?'all':Math.round(g)*1000)]);}
+      tblTitle.textContent=M.kind==='pc'?'Max gross weight by ceiling (read from chart)':'Max gross weight by level (read from chart)';
+      tblSub.textContent=(M.kind==='pc'?M.eng+' engines · MCL · ROC '+(roc*100)+' ft/min · ':'Mach '+M.mach+' · ')+curveLabel()+' · Fig '+M.fig+' · approximate, nearest 1,000 lb';}
+    var h='<tr><th>Level</th><th>Max GW (lb)</th></tr>';
+    rows.forEach(function(p){
+      h+='<tr'+(p[0]===hitFL?' class="hit"':'')+'><td>FL '+p[0]+'</td><td>'+(p[1]==null?'—':p[1]==='all'?'any weight on chart':p[1].toLocaleString('en-US'))+'</td></tr>';
+    });
+    tbl.innerHTML=h;
   }
 
-  [bow,fuel,pay].forEach(function(i){i.addEventListener('input',update);});
-  document.getElementById('tempSeg').addEventListener('click',function(e){
+  function buildTemps(){
+    tempSeg.innerHTML='';tempSeg.className='seg'+(mode==='pc'?' grid2':'');
+    var list=mode==='sc'?[['auto','Auto (SAT)']].concat(M.temps):M.temps;
+    list.forEach(function(t){
+      var b=document.createElement('button');b.type='button';b.dataset.t=t[0];
+      var sp=document.createElement('span');sp.textContent=t[1];b.appendChild(sp);
+      if(mode==='pc'&&t[0]===calcTag){var tg=document.createElement('span');tg.className='tag';tg.textContent=TAG;b.appendChild(tg);b.classList.add('tagged');}
+      if(t[0]===temp)b.classList.add('on');
+      tempSeg.appendChild(b);
+    });
+  }
+  function applyModel(){
+    M=MODELS[modelKey()];WMAX=M.wmax;AMIN=M.amin;AMAX=M.amax;XM=(M.kind==='pc')?950:WMAX;
+    var pc=(M.kind==='pc');
+    $('machWrap').hidden=pc;$('pcInputs').hidden=!pc;
+    Array.prototype.forEach.call(modeSeg.children,function(c){c.classList.toggle('on',c.dataset.mode===mode);});
+    Array.prototype.forEach.call(machSeg.children,function(c){c.classList.toggle('on',c.dataset.m===mach);});
+    Array.prototype.forEach.call(engSeg.children,function(c){c.classList.toggle('on',c.dataset.e===eng);});
+    $('subline').textContent=pc?('C-5M performance ceiling · '+M.eng+' engines · MCL · TO 1C-5M-1-1 Fig '+M.fig)
+                              :('C-5M step climb altitude · 4 engines · Mach '+M.mach+' · TO 1C-5M-1-1 Fig '+M.fig);
+    $('noteTxt').textContent=M.note+(pc?'':' Chart altitude is pressure altitude, 2,000 ft step increments per the chart note.')+' Not a substitute for the flight manual or the OFP.';
+  }
+
+  function renderSetup(gwText){
+    setupBody.hidden=!setupOpen;
+    setupBtn.textContent='⚙ Setup '+(setupOpen?'▴':'▾');
+    var parts=[];
+    if(gwText)parts.push('GW '+gwText);
+    if(dev.sat!=null)parts.push('SAT '+Math.round(dev.sat)+'°C');
+    if(dev.altFt!=null)parts.push('FL'+Math.round(dev.altFt/100));
+    if(dev.valid)parts.push('ISA '+sg(dev.val));
+    sumLine.textContent=parts.join(' · ');
+  }
+
+  function update(){
+    try{localStorage.setItem('heyEngineer.v1',JSON.stringify({b:bow.value,f:fuel.value,p:pay.value,s:sat.value,a:calt.value,t:tempSC,m:mach,md:mode,e:eng,fl:tfl.value,en:burn1.value,r:roc}));}catch(e){}
+    computeDev();resolveTemp();renderTempInfo();buildTemps();
+    Array.prototype.forEach.call($('rocSeg').children,function(c){c.classList.toggle('on',parseInt(c.dataset.r,10)===roc);});
+    $('rocInfo').textContent=roc===3?'Chart line altitude (300 ft/min). Pick a lower rate to follow the fan up to a higher altitude.':'Following the rate-of-climb fan from the chart line to '+(roc*100)+' ft/min.';
+    drawBase();
+    var b=num(bow),f=num(fuel),p=num(pay)||0,pc=(M.kind==='pc');
+    warn.textContent='';
+    if(b==null||f==null){
+      gwOut.textContent='—';res.innerHTML='';drawCursor(null);buildTable(null);whenRes.innerHTML='';whenLabel();renderSetup('');
+      warn.textContent='Enter BOW and fuel in Setup to plot.';return;
+    }
+    var gw=b+f+p,k=gw/1000;
+    gwOut.textContent=fmt(gw)+' lb';renderSetup(fmt(gw)+' lb');
+    var a=alt(Math.min(Math.max(k,WMIN),WMAX),temp);
+    drawCursor(k,temp);
+    var dFL=levelOf(a);
+    buildTable(pc?Math.floor(a)*10:dFL);
+    if(k>WMAX)warn.textContent='Gross weight is off the chart (over '+fmt(WMAX*1000)+' lb).';
+    if(!pc&&k>(gwFor(300,temp)||0))warn.textContent='Heavier than the FL300 limit — below the chart\'s step climb range.';
+    if(k<WMIN)warn.textContent='Below 400,000 lb — chart starts at 400,000 lb.';
+    if(a<AMIN-1e-9)warn.textContent='Altitude is below the bottom of the chart.';
+    var altFt=a*1000,rounded=Math.round(a)*1000;
+    var html='<div class="card"><small>'+(pc?'Performance ceiling':'Step climb altitude')+'</small><div class="v alt">'+fmt(altFt)+' ft <span class="fl">// FL'+(pc?Math.floor(altFt/100):dFL)+'</span></div>'+
+      '<div class="n">'+fmt(gw)+' lb · '+(pc?M.eng+' engines MCL · ROC '+(roc*100)+' ft/min':'Mach '+M.mach)+' · '+curveLabel()+(!pc&&rounded>altFt+1e-6?' · within 500 ft of FL'+dFL:'')+'</div>';
+    if(dev.altFt!=null){
+      var diff=altFt-dev.altFt;
+      html+='<div class="n">'+(diff>0?'Current FL'+Math.round(dev.altFt/100)+' · you can climb +'+fmt(diff)+' ft':'Current FL'+Math.round(dev.altFt/100)+' is '+fmt(-diff)+' ft above the '+(pc?'ceiling':'step climb altitude'))+'</div>';
+    }
+    html+='</div>';
+    var base=pc?Math.floor(a)*10:dFL;
+    if(base+10<=M.fmax){
+      var nx=base+10,ng=gwFor(nx,temp);
+      if(ng!=null)html+='<div class="card"><small>Burn to reach FL'+nx+'</small><div class="v">'+fmt(Math.max(0,(k-ng)*1000))+' lb</div>'+
+            '<div class="n">Needs GW ≤ '+fmt(ng*1000)+' lb'+(nx+10<=M.fmax&&gwFor(nx+10,temp)!=null?' · FL'+(nx+10)+' at ≤ '+fmt(gwFor(nx+10,temp)*1000)+' lb':'')+'</div></div>';
+    }else{
+      html+='<div class="card"><small>Next level</small><div class="v">—</div><div class="n">FL'+M.fmax+' is the top of the chart.</div></div>';
+    }
+    res.innerHTML=html;
+    when(gw,f);
+  }
+
+  // ---- "When can I make FL___?" (hidden until its button is pressed)
+  function flNum(){var d=tfl.value.replace(/[^0-9]/g,'');if(!d)return null;var n=parseInt(d,10);if(n>=1000)n=Math.round(n/100);return n;}
+  function whenLabel(){whenBtn.textContent='⏱ When can I make FL'+(flNum()||'___')+'? '+(asked?'▴':'▾');whenBody.hidden=!asked;}
+  var projHrs=null;
+  function z2(n){return ('0'+n).slice(-2);}
+  function zfmt(d){return z2(d.getUTCHours())+z2(d.getUTCMinutes())+'Z';}
+  function zday(t){var n=new Date(),a=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()),b=Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate());var d=Math.round((b-a)/864e5);return d>0?' (+'+d+'d)':'';}
+  function tick(){
+    var n=new Date();
+    $('zNow').textContent=z2(n.getUTCHours())+':'+z2(n.getUTCMinutes())+':'+z2(n.getUTCSeconds())+'Z';
+    var zp=$('zProj');
+    if(zp&&projHrs!=null){var t=new Date(n.getTime()+projHrs*3600e3);zp.textContent=zfmt(t)+zday(t);}
+  }
+  setInterval(tick,1000);
+  function hm(h){var m=Math.round(h*60);return Math.floor(m/60)+':'+('0'+(m%60)).slice(-2);}
+  function when(gw,fuelLb){
+    whenLabel();
+    projHrs=null;
+    if(!asked){whenRes.innerHTML='';return;}
+    var fl=flNum(),r1=num(burn1);
+    if(fl==null||fl<M.fmin||fl>M.fmax){whenRes.innerHTML='<div class="warn">Enter a target level between FL'+M.fmin+' and FL'+M.fmax+'.</div>';return;}
+    var lim=gwFor(fl,temp);if(lim==null){whenRes.innerHTML='<div class="warn">That level is off the chart.</div>';return;}
+    var k=gw/1000,need=(k-lim)*1000;
+    var yT=Y(fl/10),xL=X(Math.min(lim,WMAX)),xC=X(Math.min(Math.max(k,WMIN),WMAX));
+    add(el('line',{x1:L,y1:yT,x2:R,y2:yT,stroke:'#1a8f4e','stroke-width':2*S,'stroke-dasharray':(7*S)+' '+(5*S)}),cur);
+    add(el('line',{x1:xL,y1:B,x2:xL,y2:yT,stroke:'#1a8f4e','stroke-width':2*S,'stroke-dasharray':(7*S)+' '+(5*S)}),cur);
+    add(el('circle',{cx:xL,cy:yT,r:6*S,fill:'#1a8f4e'}),cur);
+    if(need>0){
+      add(el('line',{x1:xC,y1:B-40*S,x2:xL+4*S,y2:B-40*S,stroke:'#1a8f4e','stroke-width':3*S}),cur);
+      add(el('path',{d:'M'+(xL+4*S)+' '+(B-40*S)+' l'+(10*S)+' '+(-6*S)+' l0 '+(12*S)+'z',fill:'#1a8f4e'}),cur);
+    }
+    var tx=Math.min(Math.max(xL,L+70*S),R-70*S);
+    add(el('rect',{x:tx-62*S,y:T+4*S,width:124*S,height:22*S,rx:4*S,fill:'#1a8f4e'}),cur);
+    add(el('text',{x:tx,y:T+19*S,'text-anchor':'middle','font-size':13*S,'font-weight':700,fill:'#fff'},'FL'+fl+' ≤ '+Math.round(lim)+'k lb'),cur);
+    var h='<div class="card"><small>FL'+fl+' needs gross weight ≤</small><div class="v">'+fmt(lim*1000)+' lb</div>'+
+          '<div class="n">'+(need>0?'You must burn '+fmt(need)+' lb':'You are already at or under it')+'</div></div>';
+    if(need<=0){
+      h+='<div class="card"><small>When</small><div class="v alt">NOW</div><div class="n">You can make FL'+fl+' at '+fmt(gw)+' lb · margin '+fmt(-need)+' lb</div></div>';
+      projHrs=0;h+='<div class="card"><small>Zulu time you make FL'+fl+'</small><div class="v alt" id="zProj"></div></div>';
+    }else if(!r1){
+      h+='<div class="warn">Enter the one-engine fuel burn (lb/hr) to get the time.</div>';
+    }else{
+      var tot=r1*4,hrs=need/tot;
+      h+='<div class="card"><small>Total burn rate (4 × '+fmt(r1)+')</small><div class="v">'+fmt(tot)+' lb/hr</div></div>'+
+         '<div class="card"><small>Time to make FL'+fl+'</small><div class="v alt">'+hm(hrs)+'</div>'+
+         '<div class="n">'+fmt(need)+' lb ÷ '+fmt(tot)+' lb/hr = '+hrs.toFixed(2)+' hr (constant burn)</div></div>'+
+         '<div class="card"><small>Zulu time you make FL'+fl+'</small><div class="v alt" id="zProj"></div><div class="n">Counts from the current Zulu time, updates live</div></div>';
+      projHrs=hrs;
+      if(need>fuelLb)h+='<div class="warn">Heads up: that burn is more than the fuel you entered ('+fmt(fuelLb)+' lb) — you run out first.</div>';
+    }
+    whenRes.innerHTML=h;tick();
+  }
+  tick();
+
+  // ---- events
+  function setMode(m){mode=m;applyModel();update();}
+  whenBtn.addEventListener('click',function(){asked=!asked;update();});
+  setupBtn.addEventListener('click',function(){setupOpen=!setupOpen;update();});
+  $('setupDone').addEventListener('click',function(){setupOpen=false;update();});
+  $('satSign').addEventListener('click',function(){
+    var v=sat.value.replace(/\u2212/g,'-').trim();
+    sat.value=v.charAt(0)==='-'?v.slice(1):(v?'-'+v:'-');update();
+  });
+  [tfl,burn1,bow,fuel,pay,sat,calt].forEach(function(i){i.addEventListener('input',update);});
+  tempSeg.addEventListener('click',function(e){
     var bt=e.target.closest('button');if(!bt)return;
-    temp=bt.dataset.t;
-    Array.prototype.forEach.call(this.children,function(c){c.classList.toggle('on',c===bt);});
+    var key=bt.dataset.t;
+    if(mode==='sc')tempSC=key;else pcPick=(key===calcTag)?null:key;
     update();
   });
-  try{
-    var s=JSON.parse(localStorage.getItem('heyEngineer.v1')||'null');
-    if(s){bow.value=s.b||'';fuel.value=s.f||'';pay.value=s.p||'';
-      if(s.t==='hot'){temp='hot';var bs=document.querySelectorAll('#tempSeg button');bs[0].classList.remove('on');bs[1].classList.add('on');}}
-  }catch(e){}
-  update();
-  window.__heyEng={alt:alt,gwFor:gwFor,set:function(b,f,p,t){bow.value=b;fuel.value=f;pay.value=p||'';
-    if(t){temp=t;var bs=document.querySelectorAll('#tempSeg button');bs[0].classList.toggle('on',t==='std');bs[1].classList.toggle('on',t==='hot');}update();}};
+  machSeg.addEventListener('click',function(e){var bt=e.target.closest('button');if(bt&&bt.dataset.m!==mach){
+    var old=mach;mach=bt.dataset.m;
+    if(tempSC!=='auto'){if(mach==='79')tempSC=(tempSC==='hot')?'t30':'t25';else tempSC=(tempSC==='t30')?'hot':'std';}
+    applyModel();update();}});
+  $('rocSeg').addEventListener('click',function(e){var bt=e.target.closest('button');if(bt){roc=parseInt(bt.dataset.r,10);update();}});
+  engSeg.addEventListener('click',function(e){var bt=e.target.closest('button');if(bt&&bt.dataset.e!==eng){eng=bt.dataset.e;applyModel();update();}});
+  modeSeg.addEventListener('click',function(e){var bt=e.target.closest('button');if(bt&&bt.dataset.mode!==mode){pcPick=null;setMode(bt.dataset.mode);}});
+
+  $('stdIcon').addEventListener('click',function(){var v=$('stdView');v.innerHTML=stdSvg();v.classList.remove('zoom');$('stdModal').classList.add('open');
+    var sv=v.firstChild,L3=calcLines();if(L3){setTimeout(function(){var y=stdY(dev.altFt)/2360*sv.getBoundingClientRect().height;v.scrollTop=Math.max(0,y-v.clientHeight/2);},30);}});
+  $('stdView').addEventListener('click',function(){this.classList.toggle('zoom');});
+  $('stdClose').addEventListener('click',function(){$('stdModal').classList.remove('open');});
+  // ---- init
+  var s=null;
+  try{s=JSON.parse(localStorage.getItem('heyEngineer.v1')||'null');}catch(e){}
+  if(s){tfl.value=s.fl||'';burn1.value=s.en||'';bow.value=s.b||'';fuel.value=s.f||'';pay.value=s.p||'';sat.value=s.s||'';calt.value=s.a||'';
+    if(s.m==='79')mach='79';if(s.r!=null&&s.r>=0&&s.r<=3)roc=s.r;if(s.e==='3')eng='3';if(s.md==='pc')mode='pc';
+    var ok={auto:1,std:1,hot:1,t10:1,t20:1,t25:1,t30:1};if(s.t&&ok[s.t])tempSC=s.t;
+    if(mach==='79'&&(tempSC==='std'||tempSC==='hot'))tempSC=(tempSC==='hot')?'t30':'t25';
+    if(mach==='77'&&/^t/.test(tempSC))tempSC=(tempSC==='t30')?'hot':'std';}
+  setupOpen=!(num(bow)!=null&&num(fuel)!=null);
+  applyModel();update();
+  window.__heyEng={alt:alt,gwFor:gwFor,stdTemp:stdTemp,
+    set:function(o){o=o||{};
+      if('roc' in o)roc=o.roc;
+      if(o.mode){mode=o.mode;pcPick=null;}if(o.m)mach=o.m;if(o.e)eng=o.e;
+      if('bow' in o)bow.value=o.bow;if('fuel' in o)fuel.value=o.fuel;if('pay' in o)pay.value=o.pay;
+      if('sat' in o)sat.value=o.sat;if('alt' in o)calt.value=o.alt;
+      if(o.t){if(mode==='pc')pcPick=o.t;else tempSC=o.t;}
+      applyModel();update();}};
 })();
 </script>
 
 <div class="modal" id="modal" role="dialog" aria-label="Reference charts">
   <div class="mbar">
-    <button class="tab on" data-i="0">A5-32 Step Climb · Mach 0.79</button>
-    <button class="tab" data-i="1">A4-13 Perf Ceiling · 4 Eng</button>
-    <button class="tab" data-i="2">A4-14 Perf Ceiling · 3 Eng</button>
+    <button class="tab on" data-i="0">A5-31 Step Climb · Mach 0.77</button>
+    <button class="tab" data-i="1">A5-32 Step Climb · Mach 0.79</button>
+    <button class="tab" data-i="2">A4-13 Perf Ceiling · 4 Eng</button>
+    <button class="tab" data-i="3">A4-14 Perf Ceiling · 3 Eng</button>
     <a id="full" href="#" target="_blank" rel="noopener">Open full size</a>
     <button class="x" id="mclose">Close ✕</button>
   </div>
@@ -325,7 +733,8 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
 </div>
 <script>
 (function(){
-  var C=[['charts/A5-32-step-climb-mach079.jpg','Figure A5-32 Step Climb Altitude (4 Engines, Mach 0.79)'],
+  var C=[['charts/A5-31-step-climb-mach077.jpg','Figure A5-31 Step Climb Altitude (4 Engines, Mach 0.77)'],
+         ['charts/A5-32-step-climb-mach079.jpg','Figure A5-32 Step Climb Altitude (4 Engines, Mach 0.79)'],
          ['charts/A4-13-perf-ceiling-4eng.jpg','Figure A4-13 Performance Ceiling (4 Engines, MCL)'],
          ['charts/A4-14-perf-ceiling-3eng.jpg','Figure A4-14 Performance Ceiling (3 Engines, MCL)']];
   var m=document.getElementById('modal'),img=document.getElementById('mimg'),view=document.getElementById('mview'),full=document.getElementById('full');
@@ -333,7 +742,7 @@ details summary{cursor:pointer;color:var(--accent);font-size:13px;margin-top:10p
     img.src=C[i][0];img.alt=C[i][1];full.href=C[i][0];view.classList.remove('zoom');view.scrollTop=0;view.scrollLeft=0;
     Array.prototype.forEach.call(m.querySelectorAll('.tab'),function(t){t.classList.toggle('on',+t.dataset.i===i);});
   }
-  document.getElementById('chartsBtn').addEventListener('click',function(){m.classList.add('open');show(0);});
+  Array.prototype.forEach.call(document.querySelectorAll('[data-open]'),function(b){b.addEventListener('click',function(){m.classList.add('open');show(+b.dataset.open);});});
   document.getElementById('mclose').addEventListener('click',function(){m.classList.remove('open');});
   m.querySelector('.mbar').addEventListener('click',function(e){var t=e.target.closest('.tab');if(t)show(+t.dataset.i);});
   img.addEventListener('click',function(){view.classList.toggle('zoom');});
