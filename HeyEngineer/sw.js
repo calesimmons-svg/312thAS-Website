@@ -1,5 +1,5 @@
 // Hey Engineer offline cache. Bump V whenever the app changes so phones pick up the new files.
-var V='hey-engineer-v38';
+var V='hey-engineer-v53';
 var FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png',
   'charts/A5-31-step-climb-mach077.jpg','charts/A5-32-step-climb-mach079.jpg','charts/A4-13-perf-ceiling-4eng.jpg','charts/A4-14-perf-ceiling-3eng.jpg','charts/A1-2-us-standard-atmosphere.jpg'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(V).then(function(c){return c.addAll(FILES);}).then(function(){return self.skipWaiting();}));});
