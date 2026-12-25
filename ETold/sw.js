@@ -1,6 +1,6 @@
 // Cache-first so the app always opens instantly, offline or on bad in-flight wifi.
 // A new version is fetched in the background and used the next time the app is launched.
-const C='etold-v4',ASSETS=['./','index.html','manifest.webmanifest','icon-180.png'];
+const C='etold-v5',ASSETS=['./','index.html','manifest.webmanifest','icon-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(ASSETS.map(a=>c.add(a).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
