@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>ETOLD update</title>
+<style>html,body{margin:0;height:100%;background:#0a0f1c;color:#e8eefc;font:17px -apple-system,system-ui,sans-serif}
+.w{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}.c{max-width:360px}
+h1{font-size:22px;margin:0 0 10px}p{color:#9fb0d0;margin:0 0 14px;line-height:1.4}a,button{display:inline-block;margin-top:8px;padding:14px 22px;border:0;border-radius:12px;background:#4cc3ff;color:#06101f;font-size:17px;font-weight:700;text-decoration:none}</style></head><body>
+<div class="w"><div class="c"><h1>ETOLD update</h1><p id="m">Clearing the old offline copy…</p><a id="go" href="/ETold/" style="display:none">Open ETOLD</a></div></div>
+<script>
+(async()=>{const m=document.getElementById('m');let n=0;
+ try{if(navigator.serviceWorker)for(const r of await navigator.serviceWorker.getRegistrations())if(/\/ETold\//i.test(r.scope)){await r.unregister();n++}}catch(e){}
+ try{if(window.caches)for(const k of await caches.keys())if(/^etold/i.test(k)){await caches.delete(k);n++}}catch(e){}
+ m.textContent='Old offline copy cleared. Your saved inputs, locked values and password were not touched. Opening the newest ETOLD…';
+ const u='/ETold/?u='+Date.now();document.getElementById('go').href=u;document.getElementById('go').style.display='inline-block';
+ setTimeout(()=>location.replace(u),1500);
+})();
+</script></body></html>
