@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DPW Hero V88</title>
+<title>DPW Hero V89</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0b1d3a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -461,6 +461,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
   function clearForm(){
     Object.keys(fields).forEach(function(k){var el=fields[k];
       if(el.type==='checkbox'||el.type==='radio') el.checked=false; else {el.value=''; el.classList.remove('auto','derived');}});
+    if(fields.rsc){ fields.rsc.value='0'; fields.rsc.classList.add('derived'); } // RSC defaults to 0
   }
   /* worksheet keeps its desktop layout on a phone: it is shrunk to fit (pinch to zoom), never reflowed */
   var WS_W=720;
@@ -482,7 +483,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     clearForm(); var f=A[sel].form; if(!f){ if(A[sel].icao) fields.icao.value=A[sel].icao; calc(); return; }
     Object.keys(f).forEach(function(k){var el=fields[k]; if(!el) return; var x=f[k];
       if(el.type==='checkbox'||el.type==='radio') el.checked=!!x;
-      else { el.value=x.v; el.classList.remove('auto','derived'); if(x.c) el.classList.add(x.c); }});
+      else { el.value=(k==='rsc'&&/^N\/?A$/i.test(String(x.v).trim()))?'0':x.v; el.classList.remove('auto','derived'); if(x.c) el.classList.add(x.c); }});
     calc();
   }
   function withRole(role,fn){ saveForm(); var old=sel; sel=role; loadForm(); fn(); saveForm(); sel=old; loadForm(); }
@@ -1204,7 +1205,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     add('dh',(tafActive(p,T)?'Highlighted: in effect at '+label+' (green = prevailing, amber = changing or temporary)':'TAF validity does not cover '+label)+' · source: '+src);
   }
 
-  /* ---------- RSC: N/A unless D-ATIS (or Current METAR) reports it ---------- */
+  /* ---------- RSC: 0 unless D-ATIS (or Current METAR) reports it ---------- */
   function datisRsc(a,role){
     if(!a.datis||a.datis.state!=='ok') return '';
     var want=role==='ARR'?'arr':'dep', rank=function(i){ return i.type===want?0:((i.type==='combined'||!i.type)?1:2); };
@@ -1225,7 +1226,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
       var v=datisRsc(a,role);
       if(v) setField('rsc',v,'auto');
       else if(a.src==='metar'&&a.metar&&(v=findRsc(a.metar.raw,a.chosen||a.plan))) setField('rsc',v,'auto');
-      else setField('rsc','N/A','derived');
+      else setField('rsc','0','derived'); // RSC defaults to 0 (none) unless reported; still editable
     };
     if(role===sel){ run(); saveForm(); } else withRole(role,run);
   }
@@ -1464,7 +1465,7 @@ pre{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12px;margin:6p
     var ok=await loadMetar(sel,false);
     if(!ok){ status('METAR fetch failed ('+A[sel].metarErr+'). '+(METAR_PROXY?'Check the Cloudflare Worker URL.':'aviationweather.gov blocks direct browser requests, so METAR needs the Cloudflare Worker proxy (set METAR_PROXY at the top of the script).'),true); return false; }
     var rsc=applyMetarToForm();
-    status('Current METAR loaded for '+icao+'. '+(rsc?'RSC: '+rsc+'.':'No RSC in the METAR or D-ATIS (RSC N/A).')+' Verify against source.');
+    status('Current METAR loaded for '+icao+'. '+(rsc?'RSC: '+rsc+'.':'No RSC in the METAR or D-ATIS (RSC set to 0).')+' Verify against source.');
     return true;
   }
   window.DPW_fetchMetar=fetchMetar;
