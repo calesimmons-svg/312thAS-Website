@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Operation Tax Free v24</title>
+<style>
+  :root{--bg:#0a111f;--card:#121c33;--card2:#1a2742;--line:#2a3a5e;--txt:#e8eefc;--dim:#8fa1c5;--acc:#3b82f6;--dep:#4cc9f0;--arr:#ffd166;--rest:#2f9e75}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;padding:max(10px,env(safe-area-inset-top)) 10px 40px;font-variant-numeric:tabular-nums}
+  .wrap{max-width:1100px;margin:0 auto}
+  h1{font-size:19px;margin:2px 0 8px} h1 small{font-size:11px;color:var(--dim);font-weight:700;margin-left:6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+  label{display:block;font-size:10px;letter-spacing:1px;color:var(--dim);font-weight:800;text-transform:uppercase;margin-bottom:4px}
+  input[type=text],input[type=date]{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:0 8px;min-height:40px;font-size:16px;font-weight:700;font-family:inherit;width:100%}
+  button{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:9px;min-height:40px;padding:0 12px;font-size:14px;font-weight:800;font-family:inherit}
+  button:active{background:var(--acc)}
+  .top{display:grid;grid-template-columns:1fr;gap:8px}
+  @media(min-width:720px){.top{grid-template-columns:1fr 1fr}}
+  .row{display:flex;gap:6px;align-items:flex-end}.row>div{flex:1}
+  .nudge{display:flex;gap:6px;margin-top:6px}.nudge button{flex:1;padding:0}
+  input[type=range]{width:100%;height:30px;accent-color:var(--dep);margin:6px 0 0}
+  .home{background:linear-gradient(135deg,#123a2f,#0f2a44);border-color:#2f9e75;display:flex;flex-direction:column;justify-content:center;text-align:center}
+  .home .l{font-size:11px;letter-spacing:1px;color:#a9e8cf;font-weight:800;text-transform:uppercase}
+  .home .big{font-size:30px;font-weight:900;line-height:1.15;margin:2px 0}
+  #il label.ck{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--txt);margin:0;padding:9px 2px;border-top:1px solid var(--line)}
+  #il label.ck:first-child{border-top:0}
+  #il input{width:24px;height:24px;min-height:0;accent-color:#2f9e75;flex:none}
+  #il label.ck.on span{text-decoration:line-through;opacity:.5}
+  .row>.tfn{flex:0 0 78px;background:var(--card2);border:1px solid var(--line);border-radius:9px;min-height:40px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:2px 4px}
+  .tfn .l{font-size:8px;letter-spacing:.5px;color:var(--dim);font-weight:800;text-transform:uppercase;line-height:1.1}
+  .tfn .big{font-size:17px;font-weight:900;line-height:1.1}
+  .dotc{align-self:stretch;display:flex;flex-direction:column;justify-content:center;text-align:center;border-color:#b30000;background:linear-gradient(135deg,#3a1212,#1a1a2e)}
+  .dotc .l{font-size:22px!important;letter-spacing:2px;margin-bottom:2px;font-size:11px;letter-spacing:1px;color:#ff8a8a;font-weight:800;text-transform:uppercase}
+  .dotc .big{font-size:28px;font-weight:900;margin:2px 0}
+  .dotc .s{color:#cfd8ee;font-size:13px;font-weight:700}
+  .home .s{color:#cfe9ff;font-size:13px;font-weight:700}
+  .tools{display:flex;gap:6px;margin:2px 0 6px;align-items:center}.tools .sp{flex:1}
+  .tools button{min-height:34px;padding:0 14px}
+  .scroller{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);-webkit-overflow-scrolling:touch}
+  #chart{position:relative}
+  .gl{position:absolute;top:0;bottom:0;width:1px;background:#22314f}
+  .gl.day{background:#4a5f8f;width:2px}
+  .gt{position:absolute;top:3px;font-size:10px;color:var(--dim);font-weight:800;white-space:nowrap;transform:translateX(3px)}
+  .gt.day{color:#cfe0ff;font-size:11px}
+  .finish{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:repeating-linear-gradient(180deg,#ff2d2d 0 14px,#b30000 14px 28px);z-index:4;box-shadow:0 0 14px #ff2d2d}
+  .finish b{position:absolute;top:22px;right:12px;white-space:nowrap;color:#ff5a5a;font-size:13px;font-weight:900;letter-spacing:1px;text-shadow:0 0 6px #000}
+  .rain{position:absolute;top:0;bottom:0;overflow:hidden;pointer-events:none;z-index:1}
+  .rain span{position:absolute;top:-30px;opacity:.28;animation:fall linear infinite;filter:saturate(.8)}
+  @keyframes fall{0%{transform:translateY(0) rotate(-12deg)}50%{transform:translateY(240px) rotate(14deg)}100%{transform:translateY(520px) rotate(-8deg)}}
+  @media (prefers-reduced-motion:reduce){.rain span{animation:none}}
+  .rdot{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#ff1f1f;box-shadow:0 0 6px #ff1f1f}
+  .now{position:absolute;top:0;bottom:0;width:2px;background:#ff6b6b;z-index:3}
+  .now i{position:absolute;top:18px;left:4px;font-style:normal;font-size:10px;font-weight:900;color:#ff9a9a}
+  .lab{position:absolute;white-space:nowrap;font-size:12px;font-weight:800;z-index:5;text-shadow:0 0 4px #0b1224,0 0 4px #0b1224;line-height:1.25}
+  .lab small{display:block;font-size:10.5px;color:var(--dim);font-weight:700}
+  .bar{position:absolute;height:20px;border-radius:6px;z-index:1;min-width:3px}
+  .bar.f{background:linear-gradient(180deg,#4f94ff,#2e6bd6)}
+  .bar.r{background:linear-gradient(180deg,#3cc08f,#238460)}
+  .bar.money{background:linear-gradient(180deg,#1f7a3a,#0f5a28);overflow:hidden;white-space:normal;word-break:break-all;font-size:12px;line-height:14px;height:29px;letter-spacing:0}
+  .bar.fix{outline:2px solid var(--arr)}
+  .conn{position:absolute;width:0;border-left:2px dotted #6f84b3;z-index:0}
+  .flag{position:absolute;font-size:20px;z-index:2;transform:translate(-50%,0)}
+  .edit{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .edit div{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+  .edit label{margin:0 0 3px}
+  .edit input{min-height:36px;font-size:15px;text-align:center}
+  .edit .f label{color:#7db4ff}.edit .r label{color:#8fe3c0}
+  .note{color:var(--dim);font-size:12px;line-height:1.5;margin-top:10px}
+  .leg{display:flex;gap:14px;font-size:11px;color:var(--dim);font-weight:700;margin:2px 4px 6px;flex-wrap:wrap}
+  .leg i{display:inline-block;width:14px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+  /* military title */
+  h1{font-family:"Stencil Std","Stencil",Impact,"Arial Black",Haettenschweiler,sans-serif;font-style:normal;font-size:30px;letter-spacing:4px;text-transform:uppercase;margin:4px 0 12px;background:linear-gradient(180deg,#e6dfb8 0%,#c9bf86 45%,#8a9a5b 55%,#5f7040 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(1px 2px 0 #1c2410);padding-right:6px}
+  h1 small{display:inline-block;font-family:"Courier New",monospace;font-style:normal;-webkit-text-fill-color:#c9bf86;color:#c9bf86;letter-spacing:2px;filter:none;vertical-align:middle}
+  h1:after{content:"";display:block;height:6px;margin-top:6px;background:repeating-linear-gradient(135deg,#c9bf86 0 10px,#1c2410 10px 20px);border-radius:1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Operation Tax Free <small>v24</small></h1>
+
+  <div class="top">
+    <div class="card">
+      <label>Aircraft fixed · takeoff from ETAD (Zulu)</label>
+      <div class="row"><div class="tfn" id="tfn"></div><div><input type="date" id="fd"></div><div><input type="text" inputmode="numeric" id="ft" placeholder="12:00" maxlength="5"></div></div>
+      <div class="nudge"><button data-now="12">12h from now</button><button data-now="14">14h from now</button></div>
+      <div class="nudge"><button data-n="-60">−1h</button><button data-n="-15">−15</button><button data-n="15">+15</button><button data-n="60">+1h</button><button id="undo" disabled style="opacity:.4">↶ Undo</button></div>
+      <input type="range" id="sl" min="-720" max="720" step="5" value="0" aria-label="Slide the fix time">
+    </div>
+    <div class="card dotc" id="dotc"></div>
+  </div>
+
+  <div class="tools"><div class="leg"><span><i style="background:#3b82f6"></i>Flight</span><span><i style="background:#2f9e75"></i>Crew rest</span><span><i style="background:#4a5f8f;width:3px;height:11px"></i>Midnight Zulu</span></div><span class="sp"></span><button id="zo">−</button><button id="zi">+</button></div>
+  <div class="scroller" id="sc"><div id="chart"></div></div>
+
+  <div class="card" style="margin-top:8px"><label>Tap to change · flight times and planned rests</label><div class="edit" id="edit"></div></div>
+  <div class="card" id="ideas" style="margin-top:8px"><label>Things to try</label><div id="il"></div></div>
+  <div class="note">Dotted lines show each landing leading into the next rest and takeoff. Local times use standard time for each place (ETAD +1, HDAM +3, FJDG +6, KCEF −5). The ETAD → KCEF flight time is an estimate from the distance (about 3,200 nm) until you put in the planned figure. Changes are saved on this device.</div>
+</div>
+<script>
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
+const OFF={ETAD:60,HDAM:180,FJDG:360,KCEF:-300};
+const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'], DOW=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const DEFAULT={fix:Date.UTC(2026,11,28,12,0)/60000,
+  legs:[{a:'ETAD',b:'HDAM',f:405,r:165},{a:'HDAM',b:'FJDG',f:310,r:1200},{a:'FJDG',b:'ETAD',f:745,r:1200},{a:'ETAD',b:'KCEF',f:525,r:null}]};
+let S; try{ S=JSON.parse(localStorage.getItem('fth_v1')); }catch(e){}
+if(!S||!S.legs||S.legs.length!==4) S=JSON.parse(JSON.stringify(DEFAULT));
+let UND=[], base=null, zoom=1;
+const save=()=>{ try{ localStorage.setItem('fth_v1',JSON.stringify(S)); }catch(e){} };
+const hm=s=>{ const m=/^\s*(\d{1,3})[:+.]?(\d{2})\s*$/.exec(s); return m?(+m[1])*60+(+m[2]):null; };
+const dur=m=>pad(Math.floor(m/60))+':'+pad(m%60);
+const clk=m=>{ m=((m%1440)+1440)%1440; return pad(Math.floor(m/60))+':'+pad(m%60); };
+const dt=e=>new Date(e*60000);
+const FIN=Date.UTC(2027,0,1,0,0)/60000;
+const dayLbl=e=>{ const d=dt(e); return DOW[d.getUTCDay()]+' '+pad(d.getUTCDate())+' '+MON[d.getUTCMonth()]; };
+const zs=e=>dayLbl(e).slice(4)+' '+clk(e)+'Z';
+const lc=(e,ic)=>{ const l=e+OFF[ic]; return DOW[dt(l).getUTCDay()]+' '+clk(l)+'L'; };
+function fixInputs(){ const d=dt(S.fix); $('fd').value=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()); $('ft').value=clk(S.fix); }
+function segs(){ let t=S.fix, out=[]; S.legs.forEach((L,i)=>{
+  out.push({k:'f',a:L.a,b:L.b,s:t,e:t+L.f,i}); t+=L.f;
+  if(L.r!=null){ out.push({k:'r',a:L.b,b:L.b,s:t,e:t+L.r,i}); t+=L.r; } }); return out; }
+function render(){
+  const sg=segs(), end=sg[sg.length-1].e, t0=S.fix-240, t1=Math.max(end+240,FIN+1200), span=(t1-t0)/60;
+  const W=Math.max($('sc').clientWidth-2,300), px=Math.max(W/span,3.2)*zoom, CW=Math.round(span*px);
+  const R=38, TOP=34, H=TOP+sg.length*R+16, X=e=>(e-t0)/60*px;
+  let h=''; $('chart').style.width=CW+'px'; $('chart').style.height=H+'px';
+  const first=Math.ceil(t0/360)*360;
+  for(let m=first;m<t1;m+=360){ const day=((m%1440)+1440)%1440===0;
+    h+=`<div class="gl ${day?'day':''}" style="left:${X(m)}px"></div>`;
+    if(day) h+=`<div class="gt day" style="left:${X(m)}px">${dayLbl(m).slice(0,3)} ${dayLbl(m).slice(4)}</div>`;
+    else if(px>=5) h+=`<div class="gt" style="left:${X(m)}px">${clk(m).slice(0,2)}Z</div>`; }
+  { const rx=X(FIN)+6, rw=CW-rx, n=Math.max(6,Math.round(rw/16)), E=['💵','💰','💸','🪙','💶','💴']; let r='';
+    for(let k=0;k<n;k++){ const a=(k*137.5)%100, d=-((k*2.7)%11), du=9+((k*5)%7), sz=13+((k*3)%9);
+      r+=`<span style="left:${(a*(rw-14)/100).toFixed(1)}px;font-size:${sz}px;animation-duration:${du}s;animation-delay:${d.toFixed(1)}s">${E[k%E.length]}</span>`; }
+    h+=`<div class="rain" style="left:${rx}px;width:${rw}px">${r}</div>`; }
+  h+=`<div class="finish" style="left:${X(FIN)}px"></div>`;
+  const nowM=Date.now()/60000; if(nowM>t0&&nowM<t1) h+=`<div class="now" style="left:${X(nowM)}px"><i>NOW</i></div>`;
+  sg.forEach((s,j)=>{
+    const y=TOP+j*R, x=X(s.s), w=Math.max(X(s.e)-x,3), isF=s.k==='f';
+    const t1s=isF?`${s.a} → ${s.b} · ${dur(s.e-s.s)}`:`REST ${s.a} · ${dur(s.e-s.s)}`;
+    const t2s=isF?`lands ${zs(s.e)} · ${lc(s.e,s.b)}`:`until ${zs(s.e)} · ${lc(s.e,s.a)}`;
+    const LW=t1s.length*7+8, GAP=8;
+    const rr=CW-3-(x+w+GAP), ll=x-GAP-3, right=rr>=LW||(ll<LW&&rr>=ll), lx=right?x+w+GAP:Math.max(3,x-GAP-LW);
+    h+=`<div class="lab" style="top:${y+4}px;${right?'left:'+lx+'px':'right:'+(CW-x+GAP)+'px;text-align:right'}">${t1s}</div>`;
+    const money=false;
+    h+=`<div class="bar ${isF?'f':'r'} ${j===0?'fix':''} ${money?'money':''}" style="left:${x}px;top:${y+6}px;width:${w}px">${isF&&s.a==='FJDG'&&s.b==='ETAD'?'<i class="rdot"></i>':''}</div>`;
+    if(j<sg.length-1) h+=`<div class="conn" style="left:${x+w}px;top:${y+26}px;height:${R-20}px"></div>`;
+  });
+  h+=`<div class="flag" style="left:${X(end)}px;top:${TOP+(sg.length-1)*R+5}px">🏁</div>`;
+  $('chart').innerHTML=h;
+  { const m=sg.find(q=>q.k==='f'&&q.a==='FJDG'&&q.b==='ETAD'), pt=m.s+360, g=FIN-pt;
+    $('dotc').innerHTML=`<div class="l">🔴 Slop Required 🔴</div><div class="s" style="font-size:11px;opacity:.75">6h into FJDG → ETAD · until 1 Jan 0000Z</div><div class="big">${g<0?'−':''}${Math.floor(Math.abs(g)/60)}:${pad(Math.abs(g)%60)}</div><div class="s">${zs(pt)} → 01 JAN 00:00Z · ${g<0?'past':Math.floor(g/1440)+'d '+pad(Math.floor(g%1440/60))+'h '+pad(g%60)+'m'}</div>`; }
+  const tot=end-S.fix;
+  let eh=''; S.legs.forEach((L,i)=>{ eh+=`<div class="f"><label>Flight ${L.a} → ${L.b}</label><input type="text" inputmode="numeric" data-f="${i}" value="${dur(L.f)}"></div>`;
+    if(L.r!=null) eh+=`<div class="r"><label>Rest at ${L.b}</label><input type="text" inputmode="numeric" data-r="${i}" value="${dur(L.r)}"></div>`; });
+  if(!document.activeElement||!document.activeElement.matches('[data-f],[data-r]')) $('edit').innerHTML=eh;
+  tfn(); fixInputs(); $('undo').disabled=!UND.length; $('undo').style.opacity=UND.length?1:.4; save();
+}
+function push(){ UND.push(JSON.stringify(S)); if(UND.length>60) UND.shift(); }
+document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.now){ push(); S.fix=Math.round(Date.now()/60000)+(+b.dataset.now)*60; render(); }
+  else if(b.dataset.n){ push(); S.fix+=+b.dataset.n; render(); }
+  else if(b.id==='undo'&&UND.length){ S=JSON.parse(UND.pop()); render(); }
+  else if(b.id==='zi'){ zoom=Math.min(zoom*1.5,8); render(); }
+  else if(b.id==='zo'){ zoom=Math.max(zoom/1.5,1); render(); } });
+document.addEventListener('change',e=>{ const t=e.target;
+  if(t.id==='fd'||t.id==='ft'){ const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec($('fd').value), v=hm($('ft').value);
+    if(m&&v!=null&&v<1440){ push(); S.fix=Date.UTC(+m[1],+m[2]-1,+m[3])/60000+v; } render(); }
+  else if(t.id==='sl'){ base=null; t.value=0; }
+  else if(t.dataset.f!=null){ const v=hm(t.value); if(v){ push(); S.legs[+t.dataset.f].f=v; } $('edit').innerHTML=''; render(); }
+  else if(t.dataset.r!=null){ const v=hm(t.value); if(v!=null){ push(); S.legs[+t.dataset.r].r=v; } $('edit').innerHTML=''; render(); } });
+$('sl').addEventListener('input',e=>{ if(base==null){ base=S.fix; push(); } S.fix=base+(+e.target.value); render(); });
+window.addEventListener('resize',render);
+setInterval(()=>{ if(!document.hidden&&!document.activeElement.matches('input')) render(); },60000);
+render();
+
+const IDEAS=['"Kneel Fred"','CECR for "sunlight"','Open the cargo door 20 times','"Lost" a passport','Food poisoning','No cell service','Lets check to see if its fuel.','Extra gas, fly at .60'];
+(function(){ let st; try{ st=JSON.parse(localStorage.getItem('fth_ideas')||'[]'); }catch(e){ st=[]; }
+  $('il').innerHTML=IDEAS.map((x,i)=>`<label class="ck${st[i]?' on':''}"><input type="checkbox" data-i="${i}"${st[i]?' checked':''}><span></span></label>`).join('');
+  [...document.querySelectorAll('#il span')].forEach((s,i)=>s.textContent=IDEAS[i]);
+  $('il').addEventListener('change',e=>{ const c=e.target; if(!c.dataset.i) return; st[+c.dataset.i]=c.checked; c.parentNode.classList.toggle('on',c.checked); try{ localStorage.setItem('fth_ideas',JSON.stringify(st)); }catch(x){} });
+})();
+
+function tfn(){ const g=Math.round(S.fix-Date.now()/60000), a=Math.abs(g);
+  $('tfn').innerHTML=`<div class="l">${g>=0?'T/O in':'T/O ago'}</div><div class="big">${g<0?'−':''}${Math.floor(a/60)}:${pad(a%60)}</div>`; }
+tfn(); setInterval(tfn,15000);
+</script>
+</body>
+</html>
