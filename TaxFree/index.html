@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>Operation Tax Free v25</title>
+<title>Operation Tax Free v26</title>
 <style>
   :root{--bg:#0a111f;--card:#121c33;--card2:#1a2742;--line:#2a3a5e;--txt:#e8eefc;--dim:#8fa1c5;--acc:#3b82f6;--dep:#4cc9f0;--arr:#ffd166;--rest:#2f9e75}
   *{box-sizing:border-box}
@@ -33,6 +33,12 @@
   .tfn .big{font-size:17px;font-weight:900;line-height:1.1}
   .qh{position:absolute;top:0;bottom:0;background:rgba(255,60,60,.16);z-index:0;pointer-events:none}
   .tools button#qh{white-space:nowrap;font-size:11px;padding:0 10px;min-height:36px}
+  .wfwrap{position:relative}
+  #pop{position:absolute;left:8px;bottom:8px;z-index:30;background:rgba(10,16,34,.94);border:1px solid #4a6fc0;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.5);pointer-events:none}
+  #pop[hidden]{display:none}
+  #pop b{display:block;font-size:14px;margin-bottom:2px}
+  #pop .k{color:#8fb4ff;font-weight:800;display:inline-block;width:64px}
+  .bar{cursor:pointer}
   .dotc{align-self:stretch;display:flex;flex-direction:column;justify-content:center;text-align:center;border-color:#b30000;background:linear-gradient(135deg,#3a1212,#1a1a2e)}
   .dotc .l{font-size:22px!important;letter-spacing:2px;margin-bottom:2px;font-size:11px;letter-spacing:1px;color:#ff8a8a;font-weight:800;text-transform:uppercase}
   .dotc .big{font-size:28px;font-weight:900;margin:2px 0}
@@ -81,7 +87,7 @@
 </head>
 <body>
 <div class="wrap">
-  <h1>Operation Tax Free <small>v25</small></h1>
+  <h1>Operation Tax Free <small>v26</small></h1>
 
   <div class="top">
     <div class="card">
@@ -95,7 +101,7 @@
   </div>
 
   <div class="tools"><div class="leg"><span><i style="background:#3b82f6"></i>Flight</span><span><i style="background:#2f9e75"></i>Crew rest</span><span><i style="background:#4a5f8f;width:3px;height:11px"></i>Midnight Zulu</span></div><span class="sp"></span><button id="qh">Show ETAD Quiet hours</button><button id="zo">−</button><button id="zi">+</button></div>
-  <div class="scroller" id="sc"><div id="chart"></div></div>
+  <div class="wfwrap"><div class="scroller" id="sc"><div id="chart"></div></div><div id="pop" hidden></div></div>
 
   <div class="card" style="margin-top:8px"><label>Tap to change · flight times and planned rests</label><div class="edit" id="edit"></div></div>
   <div class="card" id="ideas" style="margin-top:8px"><label>Things to try</label><div id="il"></div></div>
@@ -141,6 +147,7 @@ function render(){
     h+=`<div class="rain" style="left:${rx}px;width:${rw}px">${r}</div>`; }
   h+=`<div class="finish" style="left:${X(FIN)}px"></div>`;
   const nowM=Date.now()/60000; if(nowM>t0&&nowM<t1) h+=`<div class="now" style="left:${X(nowM)}px"><i>NOW</i></div>`;
+  window._sg=sg;
   sg.forEach((s,j)=>{
     const y=TOP+j*R, x=X(s.s), w=Math.max(X(s.e)-x,3), isF=s.k==='f';
     const t1s=isF?`${s.a} → ${s.b} · ${dur(s.e-s.s)}`:`REST ${s.a} · ${dur(s.e-s.s)}`;
@@ -149,7 +156,7 @@ function render(){
     const rr=CW-3-(x+w+GAP), ll=x-GAP-3, right=rr>=LW||(ll<LW&&rr>=ll), lx=right?x+w+GAP:Math.max(3,x-GAP-LW);
     h+=`<div class="lab" style="top:${y+4}px;${right?'left:'+lx+'px':'right:'+(CW-x+GAP)+'px;text-align:right'}">${t1s}</div>`;
     const money=false;
-    h+=`<div class="bar ${isF?'f':'r'} ${j===0?'fix':''} ${money?'money':''}" style="left:${x}px;top:${y+6}px;width:${w}px">${isF&&s.a==='FJDG'&&s.b==='ETAD'?'<i class="rdot"></i>':''}</div>`;
+    h+=`<div data-j="${j}" class="bar ${isF?'f':'r'} ${j===0?'fix':''} ${money?'money':''}" style="left:${x}px;top:${y+6}px;width:${w}px">${isF&&s.a==='FJDG'&&s.b==='ETAD'?'<i class="rdot"></i>':''}</div>`;
     if(j<sg.length-1) h+=`<div class="conn" style="left:${x+w}px;top:${y+26}px;height:${R-20}px"></div>`;
   });
   h+=`<div class="flag" style="left:${X(end)}px;top:${TOP+(sg.length-1)*R+5}px">🏁</div>`;
@@ -160,7 +167,7 @@ function render(){
   let eh=''; S.legs.forEach((L,i)=>{ eh+=`<div class="f"><label>Flight ${L.a} → ${L.b}</label><input type="text" inputmode="numeric" data-f="${i}" value="${dur(L.f)}"></div>`;
     if(L.r!=null) eh+=`<div class="r"><label>Rest at ${L.b}</label><input type="text" inputmode="numeric" data-r="${i}" value="${dur(L.r)}"></div>`; });
   if(!document.activeElement||!document.activeElement.matches('[data-f],[data-r]')) $('edit').innerHTML=eh;
-  $('qh').textContent=QH?'Hide ETAD Quiet hours':'Show ETAD Quiet hours'; $('qh').style.borderColor=QH?'#ff6b6b':''; tfn(); fixInputs(); $('undo').disabled=!UND.length; $('undo').style.opacity=UND.length?1:.4; save();
+  $('qh').textContent=QH?'Hide ETAD Quiet hours':'Show ETAD Quiet hours'; $('qh').style.borderColor=QH?'#ff6b6b':''; if(typeof showPop==='function') showPop(); tfn(); fixInputs(); $('undo').disabled=!UND.length; $('undo').style.opacity=UND.length?1:.4; save();
 }
 function push(){ UND.push(JSON.stringify(S)); if(UND.length>60) UND.shift(); }
 document.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return;
@@ -191,6 +198,14 @@ const IDEAS=['"Kneel Fred"','CECR for "sunlight"','Open the cargo door 20 times'
 function tfn(){ const g=Math.round(S.fix-Date.now()/60000), a=Math.abs(g);
   $('tfn').innerHTML=`<div class="l">${g>=0?'T/O in':'T/O ago'}</div><div class="big">${g<0?'−':''}${Math.floor(a/60)}:${pad(a%60)}</div>`; }
 tfn(); setInterval(tfn,15000);
+
+var SELJ=null;
+function showPop(){ const p=$('pop'), s=(window._sg||[])[SELJ]; if(!s){ p.hidden=true; return; }
+  const f=s.k==='f';
+  p.innerHTML=f?`<b>${s.a} → ${s.b} · ${dur(s.e-s.s)}</b><span class="k">Takeoff</span>${zs(s.s)} · ${lc(s.s,s.a)}<br><span class="k">Landing</span>${zs(s.e)} · ${lc(s.e,s.b)}`
+   :`<b>REST ${s.a} · ${dur(s.e-s.s)}</b><span class="k">Start</span>${zs(s.s)} · ${lc(s.s,s.a)}<br><span class="k">End</span>${zs(s.e)} · ${lc(s.e,s.a)}`;
+  p.hidden=false; }
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('.bar'); if(b){ const j=+b.dataset.j; SELJ=(SELJ===j)?null:j; showPop(); } else if(e.target.closest&&e.target.closest('#sc')){ SELJ=null; showPop(); } });
 </script>
 </body>
 </html>
